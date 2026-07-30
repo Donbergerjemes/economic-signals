@@ -1,4 +1,4 @@
-# Economic Signals
+# Physical Signals
 
 > Building the data infrastructure needed to understand, model and predict the physical economy.
 
