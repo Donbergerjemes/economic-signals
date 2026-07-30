@@ -1,54 +1,64 @@
-""" 
-weather Data collect 
+"""
+Weather Data Collection
 
-Author :
-Data African 
+Author:
+Data African
 
-Description :
-Download weather data from open-meteo API
-
-for the Mombassa -> Kampala corridor.
+Description:
+Download weather data from Open-Meteo API
+for the Mombasa -> Kampala corridor.
 """
 
+import json
 import requests
-import json 
-from pathlib import path
+from pathlib import Path
+
+from src.validation.weather_validation import validate_weather
+
+# Base URL without inline query parameters
+URL = "https://api.open-meteo.com/v1/forecast"
 
 
-## getting the url to have the information about the data 
+def fetch_weather() -> dict:
+    """Fetch raw weather data from Open-Meteo API and validate it."""
+    params = {
+        "latitude": -1.286389,
+        "longitude": 36.817223,
+        "hourly": "temperature_2m,rain,wind_speed_10m,relative_humidity_2m",
+    }
 
-url = "https://api.open-meteo.com/v1/forecast?latitude=-1.286389&longitude=36.817223"
+    # requests smoothly appends params to the base URL
+    response = requests.get(URL, params=params)
+    response.raise_for_status()
 
-#initiazliing the parameters 
-params = {
-    "latitude": -1.286389,
-    "longitude": 36.817223,
-    "hourly":"temperature_2m,rain,wind_speed_10m,relative_humidity_2m"
-}
+    data = response.json()
 
-response = requests.get(url,params=params)
+    # Validate data payload structure
+    validate_weather(data)
 
-print(response.url)
-print(response.status_code)
-
-# We can now format the data in a json format
-
-data = response.json()
-
-print(data)
+    return data
 
 
-def fetch_weather():
-    pass
+def save_weather(data: dict) -> None:
+    """Save the validated weather data to disk as raw JSON."""
+    path = Path("data/raw/weather.json")
 
-def validate_weather():
-    pass
+    # Automatically create the data/raw directories if they don't exist yet
+    path.parent.mkdir(parents=True, exist_ok=True)
 
-def save_weather():
-    pass
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=4)
+
 
 def main():
-    pass
+    print("Fetching weather data...")
+    weather_data = fetch_weather()
 
-if __name__ == "_main_":
+    print("Saving raw data to data/raw/weather.json...")
+    save_weather(weather_data)
+
+    print("✅ Raw weather data successfully collected and saved!")
+
+
+if __name__ == "__main__":
     main()

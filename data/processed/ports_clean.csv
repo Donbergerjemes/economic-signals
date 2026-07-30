@@ -1,0 +1,4 @@
+port_name,corridor,mmsi,name,status,wait_time_hours,is_high_wait_time,berth_occupancy_rate,port_congestion_level
+Port of Mombasa,Mombasa-Kampala,211234560,MV MVUMBO,BERTHED,4.0,False,0.88,HIGH
+Port of Mombasa,Mombasa-Kampala,311987650,SIMBA EXPRESS,ANCHORAGE,31.0,True,0.88,HIGH
+Port of Mombasa,Mombasa-Kampala,636012345,KILINDINI STAR,ANCHORAGE,19.5,False,0.88,HIGH

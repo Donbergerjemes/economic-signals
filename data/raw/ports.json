@@ -1,0 +1,32 @@
+{
+    "port_id": "KE_MBA",
+    "port_name": "Port of Mombasa",
+    "country": "Kenya",
+    "timestamp_utc": "2026-07-30T18:00:00Z",
+    "metrics": {
+        "vessels_at_berth": 1,
+        "vessels_waiting_anchorage": 2,
+        "average_waiting_time_hours": 22.5,
+        "berth_occupancy_rate": 0.88
+    },
+    "vessels": [
+        {
+            "mmsi": 211234560,
+            "name": "MV MVUMBO",
+            "status": "BERTHED",
+            "wait_time_hours": 4.0
+        },
+        {
+            "mmsi": 311987650,
+            "name": "SIMBA EXPRESS",
+            "status": "ANCHORAGE",
+            "wait_time_hours": 31.0
+        },
+        {
+            "mmsi": 636012345,
+            "name": "KILINDINI STAR",
+            "status": "ANCHORAGE",
+            "wait_time_hours": 19.5
+        }
+    ]
+}
