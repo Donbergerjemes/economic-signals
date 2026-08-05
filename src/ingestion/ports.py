@@ -10,7 +10,7 @@ for the Port of Mombasa (Gateway to the Mombasa-Kampala corridor).
 
 import json 
 import asyncio
-import websocket
+import websockets
 from pathlib import Path
 from src.validation.ports_validation import validate_ports
 
