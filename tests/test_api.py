@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -116,6 +117,50 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         self.assertEqual(
             summary["observation_sources"],
             [{"source": "open-meteo", "quality": "forecast", "count": 1}],
+        )
+
+    def test_weather_collection_archives_a_corridor_forecast(self):
+        forecasts = [
+            {
+                "latitude": waypoint_lat,
+                "longitude": waypoint_lon,
+                "hourly": {
+                    "time": ["2026-12-13T18:00"],
+                    "temperature_2m": [28],
+                    "rain": [0.2],
+                    "wind_speed_10m": [12],
+                    "relative_humidity_2m": [70],
+                },
+            }
+            for waypoint_lat, waypoint_lon in [
+                (-4.0435, 39.6682),
+                (-1.2864, 36.8172),
+                (0.3476, 32.5825),
+            ]
+        ]
+
+        def persist_snapshot(payload):
+            return record_observation(
+                source="open-meteo",
+                location="Mombasa–Nairobi–Kampala corridor",
+                payload=payload,
+                quality="forecast",
+            )
+
+        with patch("src.api.routes.fetch_weather", return_value=forecasts), patch(
+            "src.api.routes.save_weather", side_effect=persist_snapshot
+        ):
+            response = self.client.post("/v1/data/collect/weather")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["location_count"], 3)
+        self.assertEqual(
+            [point["location"] for point in response.json()["preview"]],
+            ["Mombasa", "Nairobi", "Kampala"],
+        )
+        self.assertEqual(
+            self.client.get("/v1/data/summary").json()["observation_count"],
+            1,
         )
 
 

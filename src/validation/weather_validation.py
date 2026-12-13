@@ -1,72 +1,53 @@
+"""Validation for Open-Meteo hourly forecast payloads."""
 
 
+REQUIRED_HOURLY_FIELDS = (
+    "time",
+    "temperature_2m",
+    "rain",
+    "wind_speed_10m",
+    "relative_humidity_2m",
+)
 
 
-def validate_weather(data):
-     
-    """
-    Validate weather data returned by Open-Meteo API.
-    Raises an exception if required fields are missing.
-    """
+def _validate_weather_point(data: dict) -> None:
+    if not isinstance(data, dict):
+        raise TypeError("Each weather location must be a dictionary")
 
-
-    if not isinstance(data,dict):
-        raise TypeError("Weather data must be a dictionary")
-
-
-    #required top levels fields
-
-
-    required_fields = [
-        "latitude",
-        "longitude",
-        "hourly"
-    ]
-
-
+    required_fields = ("latitude", "longitude", "hourly")
     for field in required_fields:
-        if field not in data :
+        if field not in data:
             raise ValueError(f"Missing required field: {field}")
 
-
     hourly = data["hourly"]
+    if not isinstance(hourly, dict):
+        raise TypeError("'hourly' must be a dictionary")
 
+    for field in REQUIRED_HOURLY_FIELDS:
+        if field not in hourly:
+            raise ValueError(f"Missing hourly variable: {field}")
+        if not isinstance(hourly[field], list):
+            raise TypeError(f"Hourly variable '{field}' must be a list")
 
-    if not isinstance(hourly,dict):
-        raise TypeError(" 'hourly' must be a dictionary")
-
-
-    # Required hourly variables
-
-
-    required_hourly =[
-       "time",
-        "temperature_2m",
-        "rain",
-        "wind_speed_10m",
-        "relative_humidity_2m"
-    ]
-
-
-    for variable in required_hourly:
-        if variable not in hourly:
-            raise ValueError(f"Missing hourly variable : {variable}")
-
-
-    # check that all arrays have the same lenght
-
-
-    expected_lenght = len(hourly["time"])
-
-
-    for variable in required_hourly:
-        if len(hourly[variable]) != expected_lenght:
+    expected_length = len(hourly["time"])
+    if expected_length == 0:
+        raise ValueError("Weather forecast must contain at least one time value")
+    for field in REQUIRED_HOURLY_FIELDS:
+        if len(hourly[field]) != expected_length:
             raise ValueError(
-                f"Length mismatch in '{variable}'."
-                f"Excepected {expected_lenght},got {len(hourly[variable])}"
+                f"Length mismatch in '{field}': expected {expected_length}, "
+                f"got {len(hourly[field])}"
             )
-    print(" Weather data validation passed")
 
 
+def validate_weather(data: dict | list[dict]) -> bool:
+    """Validate either a single forecast payload or a list of locations."""
+    locations = data if isinstance(data, list) else [data]
+    if not locations:
+        raise ValueError("Weather response must contain at least one location")
+
+    for location in locations:
+        _validate_weather_point(location)
+
+    print(f"Weather data validation passed for {len(locations)} location(s)")
     return True
-

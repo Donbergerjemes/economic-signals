@@ -59,13 +59,12 @@ Responsible for collecting raw data from external APIs and data providers.
 
 Current sources
 
-- Weather
-- Ports
+- Open-Meteo hourly forecasts at Mombasa, Nairobi and Kampala
+- AISStream vessel positions at the Port of Mombasa (credentials required)
+- OpenStreetMap road snapshot (currently Nairobi only)
 
 Future sources
 
-- Roads
-- OpenStreetMap
 - Satellite imagery
 - Population
 - Energy
@@ -91,7 +90,9 @@ Responsibilities
 
 ## Transformation
 
-Transforms validated raw data into standardized datasets.
+Transforms validated raw data into standardized datasets. Weather forecasts are
+normalized into hourly records by corridor waypoint; port rows retain a data-quality
+marker so synthetic fallback values are not mistaken for live observations.
 
 Responsibilities
 
@@ -108,17 +109,33 @@ Processed datasets ready for storage.
 
 ## Storage
 
-Stores processed datasets and builds historical records.
+Raw and processed files are stored under `data/raw/` and `data/processed/`. An
+append-only local SQLite database at `data/economic_signals.sqlite3` records source
+snapshots, trade estimates and actual operation outcomes. Set
+`ECONOMIC_SIGNALS_DB_PATH` to choose another database location.
 
-Planned technologies
+Current storage
 
-- DuckDB
+- SQLite for the local operational history
 - Parquet
-- Object Storage
 
-Purpose
+The database is ignored by Git. Collected source payloads include capture time,
+source, location and quality metadata.
 
-Build a historical memory of the physical world.
+## Trade Feedback and Model Training
+
+Each estimate is stored with its inputs. Once a trade is complete, its actual landed
+cost and transit time can be recorded against that estimate. Only completed trades
+with actual cost labels are exported as model training rows.
+
+The initial landed-cost Random Forest workflow requires 30 labeled operations. It
+holds out the most recent records for validation and is promoted only when its mean
+absolute error is lower than the deterministic cost baseline. This is a technical
+starting gate, not evidence that the model is production-ready.
+
+Collected weather and port observations are not yet joined to individual operations
+as model features. Corridor-wide road coverage and more reliable port measurements
+remain necessary before training route-level disruption models.
 
 ---
 
@@ -174,12 +191,12 @@ Outputs
 
 | Layer | Status |
 |--------|--------|
-| Ingestion | ✅ |
+| Ingestion | 🟡 |
 | Validation | ✅ |
 | Transformation | ✅ |
-| Storage | ⏳ |
+| Storage | 🟡 |
 | Economic Signals | ⏳ |
-| Decision Models | ⏳ |
+| Decision Models | 🟡 |
 | Reinforcement Learning | ⏳ |
 
 ---

@@ -258,8 +258,18 @@ python -m src.ingestion.ports
 python -m src.ingestion.osm
 ```
 
+The dashboard's **Collecter la météo** button fetches Open-Meteo forecasts for
+Mombasa, Nairobi and Kampala, archives the raw response, and displays the next
+available hourly forecast for each waypoint. Transform the saved snapshot into
+`data/processed/weather.parquet` with:
+
+```bash
+python -m src.transformation.weather_transform
+```
+
 Port snapshots carry a quality marker; the AIS collector's fallback records are
 explicitly marked `synthetic_fallback` and must not be treated as live observations.
-The current weather and road collectors still capture Nairobi, not the full
-Mombasa–Kampala corridor, so those sources need corridor coverage before they can
-serve as reliable route-level model features.
+The road collector still captures Nairobi only. Although weather snapshots are now
+collected at three corridor waypoints, neither those forecasts nor port snapshots are
+yet joined to individual operations as model features. The first cost model learns
+only from declared trade inputs paired with real completed-operation costs.

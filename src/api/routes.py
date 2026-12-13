@@ -3,11 +3,14 @@
 import csv
 import io
 from dataclasses import asdict
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
+from requests import RequestException
 
 from src.api.schemas import TradeEstimateRequestSchema, TradeOutcomeSchema
+from src.ingestion.weather import fetch_weather, save_weather
 from src.storage.database import (
     EstimateNotFoundError,
     OutcomeAlreadyRecordedError,
@@ -24,8 +27,20 @@ from src.training.landed_cost import (
     predict_landed_cost,
     train_landed_cost_model,
 )
+from src.utils.corridor import CORRIDOR_WAYPOINTS
 
 router = APIRouter()
+
+
+def _next_forecast_index(time_values: list[str]) -> int:
+    now = datetime.now(timezone.utc)
+    for index, value in enumerate(time_values):
+        forecast_time = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if forecast_time.tzinfo is None:
+            forecast_time = forecast_time.replace(tzinfo=timezone.utc)
+        if forecast_time >= now:
+            return index
+    return len(time_values) - 1
 
 
 @router.get("/health")
@@ -107,6 +122,42 @@ def data_summary() -> dict:
     return {
         **get_data_summary(),
         "model": get_model_status(),
+    }
+
+
+@router.post("/v1/data/collect/weather")
+def collect_corridor_weather() -> dict:
+    try:
+        forecasts = fetch_weather()
+    except RequestException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Open-Meteo request failed: {exc}",
+        ) from exc
+
+    observation_id = save_weather(forecasts)
+    forecast_points = forecasts if isinstance(forecasts, list) else [forecasts]
+    preview = []
+    for index, point in enumerate(forecast_points):
+        hourly = point["hourly"]
+        forecast_index = _next_forecast_index(hourly["time"])
+        waypoint = CORRIDOR_WAYPOINTS[min(index, len(CORRIDOR_WAYPOINTS) - 1)]
+        preview.append(
+            {
+                "location": waypoint["name"],
+                "forecast_time": hourly["time"][forecast_index],
+                "temperature_2m": hourly["temperature_2m"][forecast_index],
+                "rain_mm": hourly["rain"][forecast_index],
+                "wind_speed_10m": hourly["wind_speed_10m"][forecast_index],
+            }
+        )
+
+    return {
+        "observation_id": observation_id,
+        "source": "open-meteo",
+        "quality": "forecast",
+        "location_count": len(preview),
+        "preview": preview,
     }
 
 
