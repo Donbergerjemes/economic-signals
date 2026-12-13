@@ -13,6 +13,7 @@ import json
 import requests
 from pathlib import Path
 
+from src.storage.database import record_observation
 from src.validation.weather_validation import validate_weather
 
 # Base URL without inline query parameters
@@ -48,6 +49,13 @@ def save_weather(data: dict) -> None:
 
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4)
+
+    record_observation(
+        source="open-meteo",
+        location="Nairobi, Kenya",
+        payload=data,
+        quality="forecast",
+    )
 
 
 def main():

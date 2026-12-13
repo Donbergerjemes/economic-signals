@@ -11,8 +11,10 @@ for the Port of Mombasa (Gateway to the Mombasa-Kampala corridor).
 import json
 import asyncio
 import os
+from datetime import datetime, timezone
 import websockets
 from pathlib import Path
+from src.storage.database import record_observation
 from src.validation.ports_validation import validate_ports
 
 # Set AISSTREAM_API_KEY in the environment to enable the live feed.
@@ -26,6 +28,7 @@ async def fetch_live_ports_data(duration_seconds: int = 5) -> dict:
     """ Connect to AISStream WebSocket API and capture real-time vessel traffic around Mombasa. """
     url = "wss://stream.aisstream.io/v0/stream"
     vessels_list = []
+    data_quality = "partial_live_with_estimated_metrics"
 
     if not API_KEY:
         print("⚠️ AISSTREAM_API_KEY is not configured. Using the current active harbor state.")
@@ -69,6 +72,7 @@ async def fetch_live_ports_data(duration_seconds: int = 5) -> dict:
     # Fallback si aucun navire n'émet de signal dans les 5 secondes
     if not vessels_list:
         print("ℹ️ No active vessel signals intercepted during the window. Using current active harbor state.")
+        data_quality = "synthetic_fallback"
         vessels_list = [
             {"mmsi": 211234560, "name": "MV MVUMBO", "status": "BERTHED", "wait_time_hours": 4.0},
             {"mmsi": 311987650, "name": "SIMBA EXPRESS", "status": "ANCHORAGE", "wait_time_hours": 31.0},
@@ -79,12 +83,14 @@ async def fetch_live_ports_data(duration_seconds: int = 5) -> dict:
         "port_id": "KE_MBA",
         "port_name": "Port of Mombasa",
         "country": "Kenya",
-        "timestamp_utc": "2026-07-30T18:00:00Z",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "data_quality": data_quality,
         "metrics": {
             "vessels_at_berth": len([v for v in vessels_list if v.get("status") == "BERTHED"]),
             "vessels_waiting_anchorage": len([v for v in vessels_list if v.get("status") == "ANCHORAGE"]),
             "average_waiting_time_hours": 22.5,
             "berth_occupancy_rate": 0.88,
+            "quality": "estimated_placeholder",
         },
         "vessels": vessels_list
     }
@@ -102,6 +108,13 @@ def save_ports_data(data: dict) -> None:
 
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4)
+
+    record_observation(
+        source="aisstream",
+        location=data.get("port_name", "unknown"),
+        payload=data,
+        quality=data.get("data_quality", "unverified"),
+    )
 
 
 def main():

@@ -47,6 +47,7 @@ def transform_ports_data(raw_data: dict) -> pd.DataFrame:
     # Context
     df["port_name"] = port_name
     df["corridor"] = "Mombasa-Kampala"
+    df["data_quality"] = raw_data.get("data_quality", "unverified")
 
     df["berth_occupancy_rate"] = metrics.get(
         "berth_occupancy_rate",
@@ -72,6 +73,7 @@ def transform_ports_data(raw_data: dict) -> pd.DataFrame:
     columns = [
         "port_name",
         "corridor",
+        "data_quality",
         "mmsi",
         "name",
         "status",

@@ -16,3 +16,8 @@ class TradeEstimateRequestSchema(BaseModel):
     port_wait_hours: float = Field(default=0, ge=0)
     berth_occupancy_rate: float = Field(default=0, ge=0, le=1)
     weather_risk: str = Field(default="LOW", pattern="^(LOW|MODERATE|HIGH)$")
+
+
+class TradeOutcomeSchema(BaseModel):
+    actual_landed_cost_usd: float = Field(gt=0)
+    actual_transit_hours: float | None = Field(default=None, ge=0)

@@ -27,6 +27,26 @@
     .eyebrow { color: #58708e; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: 11px; }
     h1 { margin: 9px 0 10px; font-size: clamp(30px, 5vw, 43px); letter-spacing: -.04em; line-height: 1.08; }
     .intro p { color: #63728a; line-height: 1.65; margin: 0; }
+    .data-loop { padding: 22px 24px; margin-bottom: 22px; }
+    .data-loop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+    .data-loop h2 { margin: 5px 0 7px; font-size: 17px; }
+    .data-loop-copy { color: #718097; font-size: 12px; line-height: 1.5; margin: 0; }
+    .loop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .loop-actions a { color: #405b89; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .loop-actions a:hover { text-decoration: underline; }
+    .loop-actions button { padding: 9px 12px; font-size: 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .metric { padding: 12px; background: #f5f7fa; border-radius: 9px; }
+    .metric strong { display: block; color: #243650; font-size: 20px; }
+    .metric span { color: #718097; font-size: 11px; }
+    .model-status { margin: 12px 0 0; color: #718097; font-size: 11px; line-height: 1.5; }
+    .feedback-panel { margin-top: 18px; padding: 15px; border: 1px solid #e1e7ef; border-radius: 11px; background: #fbfcfe; }
+    .feedback-panel[hidden] { display: none; }
+    .feedback-panel h3 { margin: 0 0 5px; font-size: 14px; }
+    .feedback-panel p { margin: 0 0 12px; color: #718097; font-size: 11px; line-height: 1.5; }
+    .feedback-panel .grid { gap: 10px; }
+    .feedback-panel button { margin-top: 12px; font-size: 12px; padding: 9px 12px; }
+    .estimate-ref { color: #8793a5; font-size: 10px; overflow-wrap: anywhere; margin-top: 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 22px; align-items: start; }
     .card { background: white; border: 1px solid #e1e7ef; border-radius: 16px; box-shadow: 0 8px 26px rgb(16 27 45 / 4%); }
     .form-card { padding: 26px; }
@@ -54,6 +74,7 @@
     .result-hint { color: #8491a4; font-size: 12px; margin-top: 2px; }
     .divider { height: 1px; background: #e8edf3; margin: 23px 0 14px; }
     .line-item { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; color: #61718a; font-size: 13px; }
+    .line-item[hidden] { display: none; }
     .line-item strong { color: #253650; font-weight: 650; }
     .risk-box { margin-top: 18px; padding: 15px; border-radius: 11px; background: #f3f6fa; }
     .risk-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -72,6 +93,7 @@
       .layout { grid-template-columns: 1fr; }
       .result-card { position: static; }
       main { padding-top: 30px; }
+      .data-loop-head { flex-direction: column; }
     }
     @media (max-width: 480px) {
       .topbar-inner, main { width: min(100% - 28px, 1120px); }
@@ -93,6 +115,25 @@
       <div class="eyebrow">Mombasa → Kampala</div>
       <h1>Anticipez le coût de votre opération.</h1>
       <p>Simulez le coût rendu de votre marchandise et visualisez les facteurs de risque du corridor avant d’engager votre capital.</p>
+    </section>
+    <section class="card data-loop" aria-live="polite">
+      <div class="data-loop-head">
+        <div>
+          <div class="eyebrow">Mémoire des données</div>
+          <h2>Chaque opération terminée peut apprendre au système.</h2>
+          <p class="data-loop-copy" id="data-summary-copy">Chargement du registre local…</p>
+        </div>
+        <div class="loop-actions">
+          <a href="/v1/data/training.csv">Télécharger le jeu d’entraînement</a>
+          <button type="button" id="train-model">Évaluer un modèle ML</button>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><strong id="observation-count">—</strong><span>observations de sources</span></div>
+        <div class="metric"><strong id="estimate-count">—</strong><span>simulations enregistrées</span></div>
+        <div class="metric"><strong id="completed-count">—</strong><span>résultats réels associés</span></div>
+      </div>
+      <p class="model-status" id="model-status">Les estimations seules ne servent pas de vérité terrain : il faut les coûts réellement constatés.</p>
     </section>
     <div class="layout">
       <form class="card form-card" id="estimate-form">
@@ -137,6 +178,7 @@
           <span class="pilot">CORRIDOR PILOTE</span>
         </div>
         <p class="route" id="route">Port of Mombasa → Kampala</p>
+        <div class="estimate-ref" id="estimate-reference"></div>
         <div class="total" id="landed-cost">—</div>
         <div class="result-hint">Coût estimé à destination</div>
         <div class="divider"></div>
@@ -144,12 +186,23 @@
         <div class="line-item"><span>Droits de douane estimés</span><strong id="customs-duty">—</strong></div>
         <div class="line-item"><span>Coûts logistiques</span><strong id="logistics-cost">—</strong></div>
         <div class="line-item"><span>Coût / valeur marchandise</span><strong id="cost-ratio">—</strong></div>
+        <div class="line-item" id="model-prediction-row" hidden><span>Prédiction ML (expérimentale)</span><strong id="model-prediction"></strong></div>
         <div class="risk-box">
           <div class="risk-row"><span>Indice de risque corridor</span><span class="risk-level risk-moderate" id="risk-level">À calculer</span></div>
           <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
           <div class="risk-copy" id="risk-copy">Calculé à partir du temps d’attente, de l’occupation des quais et du niveau de risque météo saisis.</div>
         </div>
         <p class="notice">Ce prototype ne consulte pas encore de tarifs douaniers, de cotations de fret ou de données portuaires en temps réel. Vérifiez les hypothèses avant toute décision commerciale.</p>
+        <form class="feedback-panel" id="outcome-form" hidden>
+          <h3>Après l’opération : qu’est-ce qui s’est réellement passé ?</h3>
+          <p>Ces résultats réels sont la cible d’apprentissage. Ne les renseigne que lorsque tu les connais.</p>
+          <div class="grid">
+            <label class="suffix">Coût total constaté<input name="actual_landed_cost_usd" type="number" min="0.01" step="any" required><span>USD</span></label>
+            <label class="suffix">Durée réelle<input name="actual_transit_hours" type="number" min="0" step="any"><span>heures</span></label>
+          </div>
+          <button type="submit" id="outcome-button">Enregistrer le résultat réel</button>
+          <p class="error" id="outcome-message" role="status"></p>
+        </form>
       </aside>
     </div>
     <footer>DATA AFRICAN · Comprendre les coûts. Rendre les risques visibles.</footer>
@@ -162,6 +215,93 @@
       style: "currency",
       currency: "USD",
       maximumFractionDigits: 2
+    });
+    const trainButton = document.getElementById("train-model");
+    const outcomeForm = document.getElementById("outcome-form");
+    let activeEstimateId = null;
+
+    async function refreshDataSummary() {
+      try {
+        const response = await fetch("/v1/data/summary");
+        if (!response.ok) throw new Error("Impossible de lire le registre de données.");
+        const summary = await response.json();
+        document.getElementById("observation-count").textContent = summary.observation_count;
+        document.getElementById("estimate-count").textContent = summary.estimate_count;
+        document.getElementById("completed-count").textContent = summary.completed_trade_count;
+        const sources = summary.observation_sources
+          .map((item) => `${item.source}: ${item.count} (${item.quality})`)
+          .join(" · ");
+        document.getElementById("data-summary-copy").textContent =
+          `${sources || "Aucune nouvelle observation archivée"} · ${summary.raw_files_present} fichiers bruts historiques dans data/raw · registre local : data/economic_signals.sqlite3.`;
+
+        const model = summary.model;
+        const required = summary.training_records_required;
+        document.getElementById("model-status").textContent =
+          model.status === "trained" || model.status === "previous_model_retained"
+            ? `Modèle expérimental actif · MAE validation : ${money.format(model.model_mae_usd)} · ${model.training_records} opérations d’entraînement.`
+            : model.status === "baseline_retained"
+              ? `${summary.completed_trade_count} résultats disponibles, mais le candidat ML n’a pas surpassé la méthode de base. Pas de modèle ML actif.`
+              : `${summary.completed_trade_count}/${required} résultats réels requis avant le premier entraînement. Pas de modèle actif pour l’instant.`;
+      } catch (error) {
+        document.getElementById("data-summary-copy").textContent = error.message;
+      }
+    }
+
+    trainButton.addEventListener("click", async () => {
+      trainButton.disabled = true;
+      document.getElementById("model-status").textContent = "Évaluation des données réelles…";
+      try {
+        const response = await fetch("/v1/models/landed-cost/train", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Évaluation impossible.");
+        document.getElementById("model-status").textContent =
+          result.status === "collecting_data"
+            ? `En attente : ${result.training_records}/${result.minimum_training_records} résultats réels. Aucun modèle n’a été entraîné.`
+            : result.status === "trained"
+              ? `Modèle expérimental validé sur ${result.validation_records} opérations récentes · erreur moyenne ${money.format(result.model_mae_usd)} (baseline : ${money.format(result.baseline_mae_usd)}).`
+              : result.status === "previous_model_retained"
+                ? `La nouvelle version n’a pas surpassé le modèle actif. Le modèle précédent est conservé (erreur candidat : ${money.format(result.model_mae_usd)} ; baseline : ${money.format(result.baseline_mae_usd)}).`
+              : `Le modèle n’a pas surpassé la méthode de base (erreur modèle : ${money.format(result.model_mae_usd)} ; méthode de base : ${money.format(result.baseline_mae_usd)}).`;
+        await refreshDataSummary();
+      } catch (error) {
+        document.getElementById("model-status").textContent = error.message;
+      } finally {
+        trainButton.disabled = false;
+      }
+    });
+
+    outcomeForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const outcomeButton = document.getElementById("outcome-button");
+      const message = document.getElementById("outcome-message");
+      outcomeButton.disabled = true;
+      message.textContent = "";
+      const values = new FormData(outcomeForm);
+      const transitValue = values.get("actual_transit_hours");
+      try {
+        const response = await fetch(
+          `/v1/trade-intelligence/estimates/${activeEstimateId}/outcome`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              actual_landed_cost_usd: Number(values.get("actual_landed_cost_usd")),
+              actual_transit_hours: transitValue === "" ? null : Number(transitValue)
+            })
+          }
+        );
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Enregistrement impossible.");
+        message.textContent = `Résultat réel sauvegardé. ${result.training_records} opération(s) labellisée(s) pour l’apprentissage.`;
+        outcomeForm.reset();
+        outcomeForm.hidden = true;
+        activeEstimateId = null;
+        await refreshDataSummary();
+      } catch (error) {
+        message.textContent = error.message || "Erreur inattendue pendant l’enregistrement.";
+      } finally {
+        outcomeButton.disabled = false;
+      }
     });
 
     form.addEventListener("submit", async (event) => {
@@ -198,7 +338,10 @@
         }
 
         const result = data.estimate;
+        activeEstimateId = data.estimate_id;
         document.getElementById("route").textContent = data.corridor;
+        document.getElementById("estimate-reference").textContent =
+          `Référence : ${data.estimate_id}`;
         document.getElementById("landed-cost").textContent = money.format(result.landed_cost_usd);
         document.getElementById("goods-value").textContent = money.format(payload.goods_value_usd);
         document.getElementById("customs-duty").textContent = money.format(result.customs_duty_usd);
@@ -212,6 +355,15 @@
         document.getElementById("risk-fill").style.width = `${result.risk_score}%`;
         document.getElementById("risk-copy").textContent =
           `Score indicatif fondé sur les hypothèses saisies. Météo : ${payload.weather_risk.toLowerCase()}.`;
+        const modelPredictionRow = document.getElementById("model-prediction-row");
+        modelPredictionRow.hidden = data.model_prediction_usd === null;
+        if (data.model_prediction_usd !== null) {
+          document.getElementById("model-prediction").textContent =
+            money.format(data.model_prediction_usd);
+        }
+        document.getElementById("outcome-message").textContent = "";
+        outcomeForm.hidden = false;
+        await refreshDataSummary();
       } catch (error) {
         errorMessage.textContent = error.message || "Erreur inattendue pendant la simulation.";
       } finally {
@@ -220,7 +372,7 @@
       }
     });
 
-    form.requestSubmit();
+    refreshDataSummary();
   </script>
 </body>
 </html>

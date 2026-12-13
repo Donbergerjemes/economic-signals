@@ -151,6 +151,8 @@ activemq-data/
 .env
 .envrc
 .venv
+data/economic_signals.sqlite3*
+data/models/
 env/
 venv/
 ENV/
