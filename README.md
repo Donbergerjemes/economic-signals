@@ -204,6 +204,9 @@ pip install -r requirements.txt
 uvicorn src.api.main:app --reload
 ```
 
+Open `http://127.0.0.1:8000/` for the French trade-cost calculator, or
+`http://127.0.0.1:8000/docs` to explore the API.
+
 Estimate a trade:
 
 ```bash

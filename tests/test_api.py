@@ -16,6 +16,12 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "ok")
 
+    def test_dashboard_is_served_at_root(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Anticipez le coût de votre opération.", response.text)
+
     def test_estimate_endpoint(self):
         response = self.client.post(
             "/v1/trade-intelligence/estimate",

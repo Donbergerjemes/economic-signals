@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>Data African — Trade Intelligence</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17243b;
+      background: #f3f6fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    .topbar { background: #101b2d; color: white; }
+    .topbar-inner, main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .01em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #c9f36a; color: #142033; font-size: 15px; }
+    .badge { color: #d6e0ef; border: 1px solid #40506a; padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+    main { padding: 42px 0 64px; }
+    .intro { max-width: 720px; margin-bottom: 28px; }
+    .eyebrow { color: #58708e; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: 11px; }
+    h1 { margin: 9px 0 10px; font-size: clamp(30px, 5vw, 43px); letter-spacing: -.04em; line-height: 1.08; }
+    .intro p { color: #63728a; line-height: 1.65; margin: 0; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 22px; align-items: start; }
+    .card { background: white; border: 1px solid #e1e7ef; border-radius: 16px; box-shadow: 0 8px 26px rgb(16 27 45 / 4%); }
+    .form-card { padding: 26px; }
+    .card-heading { margin: 0 0 5px; font-size: 18px; letter-spacing: -.02em; }
+    .muted { color: #718097; font-size: 13px; line-height: 1.5; margin: 0 0 22px; }
+    .section-label { margin: 23px 0 12px; color: #52647e; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .09em; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: block; color: #40516a; font-size: 12px; font-weight: 650; }
+    input, select { display: block; width: 100%; margin-top: 7px; height: 42px; border: 1px solid #d5deea; border-radius: 8px; padding: 0 11px; background: #fff; color: #17243b; font: inherit; font-size: 14px; }
+    input:focus, select:focus { outline: 3px solid rgb(67 119 207 / 16%); border-color: #527fc4; }
+    .suffix { position: relative; }
+    .suffix input { padding-right: 47px; }
+    .suffix span { position: absolute; right: 12px; top: 20px; color: #8693a6; font-size: 12px; pointer-events: none; }
+    .actions { display: flex; align-items: center; gap: 14px; margin-top: 23px; }
+    button { border: 0; border-radius: 9px; background: #c9f36a; color: #162238; padding: 12px 18px; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+    button:hover { background: #b7e44f; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .fineprint { color: #8491a4; font-size: 11px; line-height: 1.5; }
+    .result-card { padding: 25px; position: sticky; top: 20px; }
+    .result-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .pilot { color: #557044; background: #eff8df; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; }
+    .route { margin: 22px 0 5px; color: #6f7e94; font-size: 13px; }
+    .total { font-size: clamp(34px, 5vw, 48px); font-weight: 760; letter-spacing: -.05em; }
+    .total small { color: #78869a; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+    .result-hint { color: #8491a4; font-size: 12px; margin-top: 2px; }
+    .divider { height: 1px; background: #e8edf3; margin: 23px 0 14px; }
+    .line-item { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; color: #61718a; font-size: 13px; }
+    .line-item strong { color: #253650; font-weight: 650; }
+    .risk-box { margin-top: 18px; padding: 15px; border-radius: 11px; background: #f3f6fa; }
+    .risk-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .risk-row span:first-child { font-weight: 700; font-size: 13px; }
+    .risk-level { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 5px 9px; }
+    .risk-low { background: #e7f6ec; color: #247342; }
+    .risk-moderate { background: #fff1d4; color: #91600a; }
+    .risk-high { background: #fde4e1; color: #a63d31; }
+    .risk-track { height: 6px; background: #dfe6ef; border-radius: 8px; margin: 13px 0 8px; overflow: hidden; }
+    .risk-fill { height: 100%; width: 0; background: #d5a333; border-radius: inherit; transition: width .25s ease; }
+    .risk-copy { color: #748198; font-size: 11px; line-height: 1.5; }
+    .notice { margin-top: 19px; border-left: 3px solid #c9f36a; padding: 2px 0 2px 11px; color: #718097; font-size: 11px; line-height: 1.55; }
+    .error { min-height: 18px; color: #a63d31; font-size: 12px; }
+    footer { color: #93a0b2; text-align: center; font-size: 11px; margin-top: 28px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .result-card { position: static; }
+      main { padding-top: 30px; }
+    }
+    @media (max-width: 480px) {
+      .topbar-inner, main { width: min(100% - 28px, 1120px); }
+      .form-card, .result-card { padding: 20px; }
+      .grid { gap: 12px; }
+      .badge { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">DA</span><span>DATA AFRICAN</span></div>
+      <span class="badge">TRADE INTELLIGENCE · PILOTE</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Mombasa → Kampala</div>
+      <h1>Anticipez le coût de votre opération.</h1>
+      <p>Simulez le coût rendu de votre marchandise et visualisez les facteurs de risque du corridor avant d’engager votre capital.</p>
+    </section>
+    <div class="layout">
+      <form class="card form-card" id="estimate-form">
+        <h2 class="card-heading">Votre opération commerciale</h2>
+        <p class="muted">Renseignez vos coûts connus. Vous pouvez ajuster chaque hypothèse.</p>
+        <div class="grid">
+          <label>Origine<input name="origin" value="Port of Mombasa" required minlength="2"></label>
+          <label>Destination<input name="destination" value="Kampala" required minlength="2"></label>
+        </div>
+        <div class="section-label">Valeur et coûts (USD)</div>
+        <div class="grid">
+          <label class="suffix">Valeur de la marchandise<input name="goods_value_usd" type="number" min="0.01" step="any" value="10000" required><span>USD</span></label>
+          <label class="suffix">Fret<input name="freight_usd" type="number" min="0" step="any" value="1200" required><span>USD</span></label>
+          <label class="suffix">Assurance<input name="insurance_usd" type="number" min="0" step="any" value="100"><span>USD</span></label>
+          <label class="suffix">Droits de douane<input name="customs_percent" type="number" min="0" max="100" step="any" value="25" required><span>%</span></label>
+          <label class="suffix">Manutention portuaire<input name="port_handling_usd" type="number" min="0" step="any" value="300"><span>USD</span></label>
+          <label class="suffix">Transport intérieur<input name="inland_transport_usd" type="number" min="0" step="any" value="900"><span>USD</span></label>
+          <label class="suffix">Autres coûts<input name="other_costs_usd" type="number" min="0" step="any" value="0"><span>USD</span></label>
+        </div>
+        <div class="section-label">Contexte du corridor</div>
+        <div class="grid">
+          <label class="suffix">Attente au port<input name="port_wait_hours" type="number" min="0" step="any" value="24"><span>heures</span></label>
+          <label class="suffix">Occupation des quais<input name="berth_percent" type="number" min="0" max="100" step="any" value="88"><span>%</span></label>
+          <label>Météo prévue
+            <select name="weather_risk">
+              <option value="LOW">Faible</option>
+              <option value="MODERATE" selected>Modérée</option>
+              <option value="HIGH">Élevée</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" id="submit-button">Calculer l’estimation</button>
+          <span class="fineprint">Résultat indicatif, basé sur les valeurs saisies.</span>
+        </div>
+        <p class="error" id="error-message" role="alert"></p>
+      </form>
+
+      <aside class="card result-card" aria-live="polite">
+        <div class="result-top">
+          <h2 class="card-heading">Estimation du coût rendu</h2>
+          <span class="pilot">CORRIDOR PILOTE</span>
+        </div>
+        <p class="route" id="route">Port of Mombasa → Kampala</p>
+        <div class="total" id="landed-cost">—</div>
+        <div class="result-hint">Coût estimé à destination</div>
+        <div class="divider"></div>
+        <div class="line-item"><span>Valeur marchandise</span><strong id="goods-value">—</strong></div>
+        <div class="line-item"><span>Droits de douane estimés</span><strong id="customs-duty">—</strong></div>
+        <div class="line-item"><span>Coûts logistiques</span><strong id="logistics-cost">—</strong></div>
+        <div class="line-item"><span>Coût / valeur marchandise</span><strong id="cost-ratio">—</strong></div>
+        <div class="risk-box">
+          <div class="risk-row"><span>Indice de risque corridor</span><span class="risk-level risk-moderate" id="risk-level">À calculer</span></div>
+          <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
+          <div class="risk-copy" id="risk-copy">Calculé à partir du temps d’attente, de l’occupation des quais et du niveau de risque météo saisis.</div>
+        </div>
+        <p class="notice">Ce prototype ne consulte pas encore de tarifs douaniers, de cotations de fret ou de données portuaires en temps réel. Vérifiez les hypothèses avant toute décision commerciale.</p>
+      </aside>
+    </div>
+    <footer>DATA AFRICAN · Comprendre les coûts. Rendre les risques visibles.</footer>
+  </main>
+  <script>
+    const form = document.getElementById("estimate-form");
+    const button = document.getElementById("submit-button");
+    const errorMessage = document.getElementById("error-message");
+    const money = new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 2
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorMessage.textContent = "";
+      button.disabled = true;
+      button.textContent = "Calcul en cours…";
+
+      const values = new FormData(form);
+      const payload = {
+        origin: values.get("origin"),
+        destination: values.get("destination"),
+        goods_value_usd: Number(values.get("goods_value_usd")),
+        freight_usd: Number(values.get("freight_usd")),
+        insurance_usd: Number(values.get("insurance_usd") || 0),
+        customs_rate: Number(values.get("customs_percent")) / 100,
+        port_handling_usd: Number(values.get("port_handling_usd") || 0),
+        inland_transport_usd: Number(values.get("inland_transport_usd") || 0),
+        other_costs_usd: Number(values.get("other_costs_usd") || 0),
+        port_wait_hours: Number(values.get("port_wait_hours") || 0),
+        berth_occupancy_rate: Number(values.get("berth_percent") || 0) / 100,
+        weather_risk: values.get("weather_risk")
+      };
+
+      try {
+        const response = await fetch("/v1/trade-intelligence/estimate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "La simulation n’a pas pu être calculée.");
+        }
+
+        const result = data.estimate;
+        document.getElementById("route").textContent = data.corridor;
+        document.getElementById("landed-cost").textContent = money.format(result.landed_cost_usd);
+        document.getElementById("goods-value").textContent = money.format(payload.goods_value_usd);
+        document.getElementById("customs-duty").textContent = money.format(result.customs_duty_usd);
+        document.getElementById("logistics-cost").textContent = money.format(result.logistics_cost_usd);
+        document.getElementById("cost-ratio").textContent =
+          `${(result.landed_cost_ratio * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
+
+        const risk = document.getElementById("risk-level");
+        risk.textContent = `${result.risk_level} · ${result.risk_score}/100`;
+        risk.className = `risk-level risk-${result.risk_level.toLowerCase()}`;
+        document.getElementById("risk-fill").style.width = `${result.risk_score}%`;
+        document.getElementById("risk-copy").textContent =
+          `Score indicatif fondé sur les hypothèses saisies. Météo : ${payload.weather_risk.toLowerCase()}.`;
+      } catch (error) {
+        errorMessage.textContent = error.message || "Erreur inattendue pendant la simulation.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Calculer l’estimation";
+      }
+    });
+
+    form.requestSubmit();
+  </script>
+</body>
+</html>
