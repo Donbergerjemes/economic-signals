@@ -233,3 +233,33 @@ This MVP is deliberately deterministic and assumption-based. It does not represe
 indicative costs as live market quotes. Real freight, tariff, port and exchange-rate
 feeds will replace or calibrate these assumptions as Data African's proprietary data
 history grows.
+
+## Data memory and learning loop
+
+The API stores estimates, collected source snapshots, and completed trade outcomes in
+`data/economic_signals.sqlite3`. This database is local and ignored by Git; configure
+`ECONOMIC_SIGNALS_DB_PATH` to choose another location. Raw source files remain under
+`data/raw/`, and ETL outputs remain under `data/processed/`.
+
+Each estimate receives an ID. When a trade is complete, submit its actual landed cost
+and transit duration from the dashboard or API. Only completed trades with an actual
+cost enter `GET /v1/data/training.csv`; estimates alone are not labels. The dashboard
+shows how many real outcomes have been recorded and allows a chronological model
+evaluation from its **Évaluer un modèle ML** button. Training requires 30 completed
+outcomes, holds out the most recent records for validation, and promotes a model only
+when its validation MAE is lower than the transparent cost estimate baseline. Until
+real outcomes are collected, the system correctly reports that no model is trained.
+
+Run the existing source collectors to append snapshots to the same local database:
+
+```bash
+python -m src.ingestion.weather
+python -m src.ingestion.ports
+python -m src.ingestion.osm
+```
+
+Port snapshots carry a quality marker; the AIS collector's fallback records are
+explicitly marked `synthetic_fallback` and must not be treated as live observations.
+The current weather and road collectors still capture Nairobi, not the full
+Mombasa–Kampala corridor, so those sources need corridor coverage before they can
+serve as reliable route-level model features.

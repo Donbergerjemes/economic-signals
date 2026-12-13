@@ -14,6 +14,7 @@ from pathlib import Path
 
 import osmnx as ox
 
+from src.storage.database import record_observation
 from src.validation.osm_validation import validate_osm
 
 
@@ -51,6 +52,12 @@ def save_osm(graph):
     ox.save_graphml(
         graph,
         path
+    )
+    record_observation(
+        source="openstreetmap",
+        location=PLACE,
+        payload={"node_count": len(graph.nodes), "edge_count": len(graph.edges)},
+        quality="map_snapshot",
     )
 
 

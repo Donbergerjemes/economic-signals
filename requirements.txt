@@ -7,3 +7,4 @@ requests==2.32.3
 websockets==15.0.1
 osmnx==2.0.2
 httpx==0.28.1
+scikit-learn==1.7.2

@@ -6,3 +6,6 @@ services:
       - "8000:8000"
     environment:
       - AISSTREAM_API_KEY=${AISSTREAM_API_KEY:-}
+      - ECONOMIC_SIGNALS_DB_PATH=/app/data/economic_signals.sqlite3
+    volumes:
+      - ./data:/app/data

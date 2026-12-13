@@ -1,14 +1,28 @@
+import os
+import tempfile
 import unittest
 
 from fastapi.testclient import TestClient
 
 from src.api.main import app
+from src.storage.database import record_observation
 
 
 class TradeIntelligenceApiTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.client = TestClient(app)
+    def setUp(self):
+        self.previous_database_path = os.environ.get("ECONOMIC_SIGNALS_DB_PATH")
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        os.environ["ECONOMIC_SIGNALS_DB_PATH"] = (
+            f"{self.temporary_directory.name}/economic_signals.sqlite3"
+        )
+        self.client = TestClient(app)
+
+    def tearDown(self):
+        if self.previous_database_path is None:
+            os.environ.pop("ECONOMIC_SIGNALS_DB_PATH", None)
+        else:
+            os.environ["ECONOMIC_SIGNALS_DB_PATH"] = self.previous_database_path
+        self.temporary_directory.cleanup()
 
     def test_health_endpoint(self):
         response = self.client.get("/health")
@@ -41,6 +55,68 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         estimate = response.json()["estimate"]
         self.assertEqual(estimate["landed_cost_usd"], 13700)
         self.assertEqual(estimate["risk_level"], "MODERATE")
+        self.assertTrue(response.json()["estimate_id"])
+        self.assertIsNone(response.json()["model_prediction_usd"])
+
+    def test_completed_trade_becomes_a_training_row(self):
+        estimate_response = self.client.post(
+            "/v1/trade-intelligence/estimate",
+            json={
+                "origin": "Port of Mombasa",
+                "destination": "Kampala",
+                "goods_value_usd": 10000,
+                "freight_usd": 1200,
+            },
+        )
+        estimate_id = estimate_response.json()["estimate_id"]
+
+        before_outcome = self.client.get("/v1/data/summary").json()
+        self.assertEqual(before_outcome["estimate_count"], 1)
+        self.assertEqual(before_outcome["completed_trade_count"], 0)
+        self.assertFalse(before_outcome["training_ready"])
+
+        outcome_response = self.client.post(
+            f"/v1/trade-intelligence/estimates/{estimate_id}/outcome",
+            json={
+                "actual_landed_cost_usd": 14250,
+                "actual_transit_hours": 168,
+            },
+        )
+
+        self.assertEqual(outcome_response.status_code, 200)
+        self.assertEqual(outcome_response.json()["training_records"], 1)
+        dataset = self.client.get("/v1/data/training.csv")
+        self.assertEqual(dataset.status_code, 200)
+        self.assertIn("actual_landed_cost_usd", dataset.text)
+        self.assertIn("14250.0", dataset.text)
+
+        duplicate_response = self.client.post(
+            f"/v1/trade-intelligence/estimates/{estimate_id}/outcome",
+            json={"actual_landed_cost_usd": 14300},
+        )
+        self.assertEqual(duplicate_response.status_code, 409)
+
+    def test_training_waits_for_real_outcomes(self):
+        response = self.client.post("/v1/models/landed-cost/train")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "collecting_data")
+        self.assertEqual(response.json()["training_records"], 0)
+
+    def test_observation_snapshots_are_counted_by_source_and_quality(self):
+        record_observation(
+            source="open-meteo",
+            location="Nairobi, Kenya",
+            payload={"temperature": 22.5},
+            quality="forecast",
+        )
+
+        summary = self.client.get("/v1/data/summary").json()
+        self.assertEqual(summary["observation_count"], 1)
+        self.assertEqual(
+            summary["observation_sources"],
+            [{"source": "open-meteo", "quality": "forecast", "count": 1}],
+        )
 
 
 if __name__ == "__main__":
