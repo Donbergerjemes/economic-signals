@@ -182,3 +182,51 @@ From raw data to decision intelligence.
 ---
 
 **Understand. Unify. Decide. Predict.**
+
+---
+
+# Trade Cost & Risk Intelligence MVP
+
+The first commercial entry point is a transparent landed-cost and corridor-risk engine.
+
+## Pilot corridor
+
+- Origin: Port of Mombasa
+- Destination: Kampala
+- Initial use case: import cost, port risk and weather risk estimation
+
+## API
+
+Start the API locally:
+
+```bash
+pip install -r requirements.txt
+uvicorn src.api.main:app --reload
+```
+
+Estimate a trade:
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/trade-intelligence/estimate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "origin": "Port of Mombasa",
+    "destination": "Kampala",
+    "goods_value_usd": 10000,
+    "freight_usd": 1200,
+    "insurance_usd": 100,
+    "customs_rate": 0.25,
+    "port_handling_usd": 300,
+    "inland_transport_usd": 900,
+    "port_wait_hours": 24,
+    "berth_occupancy_rate": 0.88,
+    "weather_risk": "MODERATE"
+  }'
+```
+
+## Design rule
+
+This MVP is deliberately deterministic and assumption-based. It does not represent
+indicative costs as live market quotes. Real freight, tariff, port and exchange-rate
+feeds will replace or calibrate these assumptions as Data African's proprietary data
+history grows.

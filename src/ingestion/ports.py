@@ -8,14 +8,15 @@ Fetches real-time vessel traffic and operational metrics
 for the Port of Mombasa (Gateway to the Mombasa-Kampala corridor).
 """
 
-import json 
+import json
 import asyncio
+import os
 import websockets
 from pathlib import Path
 from src.validation.ports_validation import validate_ports
 
-# Colle ta clé API récupérée sur AISStream entre les guillemets
-API_KEY = "2d9d54e88cb51d4667cc49a00b740117fa9374a9"
+# Set AISSTREAM_API_KEY in the environment to enable the live feed.
+API_KEY = os.getenv("AISSTREAM_API_KEY")
 
 # Coordonnées géographiques (Bounding Box) englobant le Port de Mombasa
 MOMBASA_BBOX = [[[-4.08, 39.60], [-4.00, 39.75]]]
@@ -26,6 +27,9 @@ async def fetch_live_ports_data(duration_seconds: int = 5) -> dict:
     url = "wss://stream.aisstream.io/v0/stream"
     vessels_list = []
 
+    if not API_KEY:
+        print("⚠️ AISSTREAM_API_KEY is not configured. Using the current active harbor state.")
+
     subscribe_message = {
         "APIKey": API_KEY,
         "BoundingBoxes": MOMBASA_BBOX,
@@ -35,6 +39,8 @@ async def fetch_live_ports_data(duration_seconds: int = 5) -> dict:
     print(f"📡 Connecting to AISStream live feed for Mombasa Port ({duration_seconds}s)...")
 
     try:
+        if not API_KEY:
+            raise RuntimeError("AISSTREAM_API_KEY is not configured")
         async with websockets.connect(url) as websocket:
             # Envoi de la souscription avec la clé API et la zone géographique
             await websocket.send(json.dumps(subscribe_message))
