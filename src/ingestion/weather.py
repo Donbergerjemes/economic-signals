@@ -14,22 +14,23 @@ import requests
 from pathlib import Path
 
 from src.storage.database import record_observation
+from src.utils.corridor import CORRIDOR_WAYPOINTS
 from src.validation.weather_validation import validate_weather
 
 # Base URL without inline query parameters
 URL = "https://api.open-meteo.com/v1/forecast"
 
 
-def fetch_weather() -> dict:
-    """Fetch raw weather data from Open-Meteo API and validate it."""
+def fetch_weather() -> dict | list[dict]:
+    """Fetch hourly forecasts for the three pilot corridor waypoints."""
     params = {
-        "latitude": -1.286389,
-        "longitude": 36.817223,
+        "latitude": ",".join(str(point["latitude"]) for point in CORRIDOR_WAYPOINTS),
+        "longitude": ",".join(str(point["longitude"]) for point in CORRIDOR_WAYPOINTS),
         "hourly": "temperature_2m,rain,wind_speed_10m,relative_humidity_2m",
+        "timezone": "GMT",
     }
 
-    # requests smoothly appends params to the base URL
-    response = requests.get(URL, params=params)
+    response = requests.get(URL, params=params, timeout=30)
     response.raise_for_status()
 
     data = response.json()
@@ -40,8 +41,8 @@ def fetch_weather() -> dict:
     return data
 
 
-def save_weather(data: dict) -> None:
-    """Save the validated weather data to disk as raw JSON."""
+def save_weather(data: dict | list[dict]) -> str:
+    """Save the forecast and append it to the local observation history."""
     path = Path("data/raw/weather.json")
 
     # Automatically create the data/raw directories if they don't exist yet
@@ -50,9 +51,9 @@ def save_weather(data: dict) -> None:
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4)
 
-    record_observation(
+    return record_observation(
         source="open-meteo",
-        location="Nairobi, Kenya",
+        location="Mombasa–Nairobi–Kampala corridor",
         payload=data,
         quality="forecast",
     )

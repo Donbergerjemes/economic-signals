@@ -35,6 +35,8 @@
     .loop-actions a { color: #405b89; font-size: 12px; font-weight: 700; text-decoration: none; }
     .loop-actions a:hover { text-decoration: underline; }
     .loop-actions button { padding: 9px 12px; font-size: 12px; }
+    .loop-actions .secondary { background: #e9eef5; }
+    .loop-actions .secondary:hover { background: #dce5f0; }
     .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
     .metric { padding: 12px; background: #f5f7fa; border-radius: 9px; }
     .metric strong { display: block; color: #243650; font-size: 20px; }
@@ -125,9 +127,11 @@
         </div>
         <div class="loop-actions">
           <a href="/v1/data/training.csv">Télécharger le jeu d’entraînement</a>
+          <button type="button" class="secondary" id="collect-weather">Collecter la météo</button>
           <button type="button" id="train-model">Évaluer un modèle ML</button>
         </div>
       </div>
+      <p class="model-status" id="collection-status">La météo sera collectée à la demande depuis Open-Meteo pour les trois étapes du corridor.</p>
       <div class="metrics">
         <div class="metric"><strong id="observation-count">—</strong><span>observations de sources</span></div>
         <div class="metric"><strong id="estimate-count">—</strong><span>simulations enregistrées</span></div>
@@ -217,6 +221,7 @@
       maximumFractionDigits: 2
     });
     const trainButton = document.getElementById("train-model");
+    const collectWeatherButton = document.getElementById("collect-weather");
     const outcomeForm = document.getElementById("outcome-form");
     let activeEstimateId = null;
 
@@ -246,6 +251,27 @@
         document.getElementById("data-summary-copy").textContent = error.message;
       }
     }
+
+    collectWeatherButton.addEventListener("click", async () => {
+      collectWeatherButton.disabled = true;
+      const status = document.getElementById("collection-status");
+      status.textContent = "Récupération et archivage des prévisions météo…";
+      try {
+        const response = await fetch("/v1/data/collect/weather", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Collecte météo impossible.");
+        const points = result.preview.map((point) =>
+          `${point.location} ${point.temperature_2m} °C, pluie ${point.rain_mm} mm`
+        );
+        status.textContent =
+          `Prévisions Open-Meteo archivées (${result.location_count} points) · ${points.join(" · ")}`;
+        await refreshDataSummary();
+      } catch (error) {
+        status.textContent = error.message || "Erreur inattendue pendant la collecte.";
+      } finally {
+        collectWeatherButton.disabled = false;
+      }
+    });
 
     trainButton.addEventListener("click", async () => {
       trainButton.disabled = true;

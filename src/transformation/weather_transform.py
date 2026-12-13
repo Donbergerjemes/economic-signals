@@ -15,8 +15,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.utils.corridor import CORRIDOR_WAYPOINTS
 
-def load_raw_data(file_path: Path) -> dict:
+def load_raw_data(file_path: Path) -> dict | list[dict]:
     """Load raw weather JSON file from disk."""
 
     if not file_path.exists():
@@ -28,34 +29,46 @@ def load_raw_data(file_path: Path) -> dict:
         return json.load(file)
 
 
-def transform_weather_data(raw_data: dict) -> pd.DataFrame:
-    """Transform raw Open-Meteo JSON into a clean DataFrame."""
+def _location_name(point: dict, index: int) -> str:
+    latitude = float(point["latitude"])
+    longitude = float(point["longitude"])
+    for waypoint in CORRIDOR_WAYPOINTS:
+        if (
+            abs(latitude - waypoint["latitude"]) < 0.1
+            and abs(longitude - waypoint["longitude"]) < 0.1
+        ):
+            return str(waypoint["name"])
+    return f"Corridor waypoint {index + 1}"
 
-    hourly_data = raw_data.get("hourly", {})
 
-    df = pd.DataFrame(hourly_data)
+def transform_weather_data(raw_data: dict | list[dict]) -> pd.DataFrame:
+    """Transform single- or multi-location weather JSON into hourly rows."""
+    locations = raw_data if isinstance(raw_data, list) else [raw_data]
+    if not locations:
+        raise ValueError("Weather input must contain at least one location")
 
-    df["time"] = pd.to_datetime(df["time"])
-    df["location"] = "Mombasa-Kampala Corridor"
+    frames = []
+    for index, location_data in enumerate(locations):
+        df = pd.DataFrame(location_data.get("hourly", {}))
+        df["time"] = pd.to_datetime(df["time"])
+        df["location"] = _location_name(location_data, index)
+        df["latitude"] = location_data["latitude"]
+        df["longitude"] = location_data["longitude"]
 
-    # Risk indicators
-    df["heavy_rain_risk"] = df["rain"] > 2.0
-    df["high_wind_risk"] = df["wind_speed_10m"] > 25.0
+        df["heavy_rain_risk"] = df["rain"] > 2.0
+        df["high_wind_risk"] = df["wind_speed_10m"] > 25.0
+        df["transport_risk_level"] = "LOW"
+        df.loc[
+            df["heavy_rain_risk"] | df["high_wind_risk"],
+            "transport_risk_level",
+        ] = "MODERATE"
+        df.loc[
+            df["heavy_rain_risk"] & df["high_wind_risk"],
+            "transport_risk_level",
+        ] = "HIGH"
+        frames.append(df)
 
-    # Global transport risk
-    df["transport_risk_level"] = "LOW"
-
-    df.loc[
-        df["heavy_rain_risk"] | df["high_wind_risk"],
-        "transport_risk_level",
-    ] = "MODERATE"
-
-    df.loc[
-        df["heavy_rain_risk"] & df["high_wind_risk"],
-        "transport_risk_level",
-    ] = "HIGH"
-
-    return df
+    return pd.concat(frames, ignore_index=True)
 
 
 def save_processed_weather(
