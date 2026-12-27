@@ -163,6 +163,63 @@ class TradeIntelligenceApiTests(unittest.TestCase):
             1,
         )
 
+    def test_ports_collection_archives_imf_portwatch_snapshot(self):
+        sample_payload = {
+            "source": "imf-portwatch",
+            "license": "IMF PortWatch Open Data (UN Global Platform satellite AIS)",
+            "port_id": "port757",
+            "locode": "KE MBA",
+            "port_name": "Port of Mombasa",
+            "country": "Kenya",
+            "iso3": "KEN",
+            "corridor": "Mombasa-Kampala",
+            "timestamp_utc": "2026-12-28T00:00:00+00:00",
+            "data_quality": "observed_daily",
+            "metrics": {
+                "days_observed": 2,
+                "date_start": "2026-12-17",
+                "date_end": "2026-12-18",
+                "latest_portcalls": 5,
+                "avg_daily_portcalls": 6.0,
+                "activity_ratio": 0.83,
+                "latest_import_mt": 69755.0,
+                "latest_export_mt": 2802.0,
+                "avg_daily_import_mt": 88684.0,
+                "avg_daily_export_mt": 4693.5,
+                "total_import_mt": 177368.0,
+                "total_export_mt": 9387.0,
+                "quality": "observed_daily",
+            },
+            "daily_activity": [
+                {"date": "2026-12-17", "portcalls": 7, "import_mt": 107613.0, "export_mt": 6585.0},
+                {"date": "2026-12-18", "portcalls": 5, "import_mt": 69755.0, "export_mt": 2802.0},
+            ],
+        }
+
+        def persist_ports(payload):
+            return record_observation(
+                source=payload["source"],
+                location=payload["port_name"],
+                payload=payload,
+                quality=payload["data_quality"],
+            )
+
+        with patch("src.api.routes.fetch_ports_data", return_value=sample_payload), patch(
+            "src.api.routes.save_ports_data", side_effect=persist_ports
+        ):
+            response = self.client.post("/v1/data/collect/ports?days=2")
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["source"], "imf-portwatch")
+        self.assertEqual(body["quality"], "observed_daily")
+        self.assertEqual(body["port_id"], "port757")
+        self.assertEqual(body["metrics"]["latest_portcalls"], 5)
+        self.assertEqual(
+            self.client.get("/v1/data/summary").json()["observation_count"],
+            1,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,3 +6,19 @@ CORRIDOR_WAYPOINTS = (
     {"name": "Kampala", "latitude": 0.3476, "longitude": 32.5825},
 )
 
+CORRIDOR_PORTS = (
+    {
+        "port_id": "port757",
+        "locode": "KE MBA",
+        "port_name": "Port of Mombasa",
+        "country": "Kenya",
+        "iso3": "KEN",
+        "latitude": -4.048092,
+        "longitude": 39.634467,
+        "corridor": "Mombasa-Kampala",
+    },
+)
+
+DEFAULT_PORT = CORRIDOR_PORTS[0]
+
+

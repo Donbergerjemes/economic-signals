@@ -5,11 +5,13 @@ import io
 from dataclasses import asdict
 from datetime import datetime, timezone
 
+import httpx
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from requests import RequestException
 
 from src.api.schemas import TradeEstimateRequestSchema, TradeOutcomeSchema
+from src.ingestion.ports import fetch_ports_data, save_ports_data
 from src.ingestion.weather import fetch_weather, save_weather
 from src.storage.database import (
     EstimateNotFoundError,
@@ -158,6 +160,29 @@ def collect_corridor_weather() -> dict:
         "quality": "forecast",
         "location_count": len(preview),
         "preview": preview,
+    }
+
+
+@router.post("/v1/data/collect/ports")
+def collect_port_activity(days: int = 30) -> dict:
+    try:
+        payload = fetch_ports_data(days=days)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (httpx.HTTPError, RuntimeError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"IMF PortWatch request failed: {exc}",
+        ) from exc
+
+    observation_id = save_ports_data(payload)
+    return {
+        "observation_id": observation_id,
+        "source": payload["source"],
+        "quality": payload["data_quality"],
+        "port_id": payload["port_id"],
+        "port_name": payload["port_name"],
+        "metrics": payload["metrics"],
     }
 
 
