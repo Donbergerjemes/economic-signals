@@ -1,404 +1,1142 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b2d">
-  <title>Data African — Trade Intelligence</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data African — Observatoire Économique</title>
   <style>
     :root {
-      color-scheme: light;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #17243b;
-      background: #f3f6fa;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
+      --bg: #070b14;
+      --bg-elevated: #0d1424;
+      --bg-card: #111a2e;
+      --bg-card-soft: #162138;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --indigo: #818cf8;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; }
-    .topbar { background: #101b2d; color: white; }
-    .topbar-inner, main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-    .topbar-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .01em; }
-    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #c9f36a; color: #142033; font-size: 15px; }
-    .badge { color: #d6e0ef; border: 1px solid #40506a; padding: 6px 10px; border-radius: 999px; font-size: 12px; }
-    main { padding: 42px 0 64px; }
-    .intro { max-width: 720px; margin-bottom: 28px; }
-    .eyebrow { color: #58708e; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: 11px; }
-    h1 { margin: 9px 0 10px; font-size: clamp(30px, 5vw, 43px); letter-spacing: -.04em; line-height: 1.08; }
-    .intro p { color: #63728a; line-height: 1.65; margin: 0; }
-    .data-loop { padding: 22px 24px; margin-bottom: 22px; }
-    .data-loop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
-    .data-loop h2 { margin: 5px 0 7px; font-size: 17px; }
-    .data-loop-copy { color: #718097; font-size: 12px; line-height: 1.5; margin: 0; }
-    .loop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .loop-actions a { color: #405b89; font-size: 12px; font-weight: 700; text-decoration: none; }
-    .loop-actions a:hover { text-decoration: underline; }
-    .loop-actions button { padding: 9px 12px; font-size: 12px; }
-    .loop-actions .secondary { background: #e9eef5; }
-    .loop-actions .secondary:hover { background: #dce5f0; }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-    .metric { padding: 12px; background: #f5f7fa; border-radius: 9px; }
-    .metric strong { display: block; color: #243650; font-size: 20px; }
-    .metric span { color: #718097; font-size: 11px; }
-    .model-status { margin: 12px 0 0; color: #718097; font-size: 11px; line-height: 1.5; }
-    .feedback-panel { margin-top: 18px; padding: 15px; border: 1px solid #e1e7ef; border-radius: 11px; background: #fbfcfe; }
-    .feedback-panel[hidden] { display: none; }
-    .feedback-panel h3 { margin: 0 0 5px; font-size: 14px; }
-    .feedback-panel p { margin: 0 0 12px; color: #718097; font-size: 11px; line-height: 1.5; }
-    .feedback-panel .grid { gap: 10px; }
-    .feedback-panel button { margin-top: 12px; font-size: 12px; padding: 9px 12px; }
-    .estimate-ref { color: #8793a5; font-size: 10px; overflow-wrap: anywhere; margin-top: 6px; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 22px; align-items: start; }
-    .card { background: white; border: 1px solid #e1e7ef; border-radius: 16px; box-shadow: 0 8px 26px rgb(16 27 45 / 4%); }
-    .form-card { padding: 26px; }
-    .card-heading { margin: 0 0 5px; font-size: 18px; letter-spacing: -.02em; }
-    .muted { color: #718097; font-size: 13px; line-height: 1.5; margin: 0 0 22px; }
-    .section-label { margin: 23px 0 12px; color: #52647e; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .09em; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    label { display: block; color: #40516a; font-size: 12px; font-weight: 650; }
-    input, select { display: block; width: 100%; margin-top: 7px; height: 42px; border: 1px solid #d5deea; border-radius: 8px; padding: 0 11px; background: #fff; color: #17243b; font: inherit; font-size: 14px; }
-    input:focus, select:focus { outline: 3px solid rgb(67 119 207 / 16%); border-color: #527fc4; }
-    .suffix { position: relative; }
-    .suffix input { padding-right: 47px; }
-    .suffix span { position: absolute; right: 12px; top: 20px; color: #8693a6; font-size: 12px; pointer-events: none; }
-    .actions { display: flex; align-items: center; gap: 14px; margin-top: 23px; }
-    button { border: 0; border-radius: 9px; background: #c9f36a; color: #162238; padding: 12px 18px; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
-    button:hover { background: #b7e44f; }
-    button:disabled { opacity: .65; cursor: wait; }
-    .fineprint { color: #8491a4; font-size: 11px; line-height: 1.5; }
-    .result-card { padding: 25px; position: sticky; top: 20px; }
-    .result-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-    .pilot { color: #557044; background: #eff8df; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; }
-    .route { margin: 22px 0 5px; color: #6f7e94; font-size: 13px; }
-    .total { font-size: clamp(34px, 5vw, 48px); font-weight: 760; letter-spacing: -.05em; }
-    .total small { color: #78869a; font-size: 15px; font-weight: 600; letter-spacing: 0; }
-    .result-hint { color: #8491a4; font-size: 12px; margin-top: 2px; }
-    .divider { height: 1px; background: #e8edf3; margin: 23px 0 14px; }
-    .line-item { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; color: #61718a; font-size: 13px; }
-    .line-item[hidden] { display: none; }
-    .line-item strong { color: #253650; font-weight: 650; }
-    .risk-box { margin-top: 18px; padding: 15px; border-radius: 11px; background: #f3f6fa; }
-    .risk-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .risk-row span:first-child { font-weight: 700; font-size: 13px; }
-    .risk-level { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 5px 9px; }
-    .risk-low { background: #e7f6ec; color: #247342; }
-    .risk-moderate { background: #fff1d4; color: #91600a; }
-    .risk-high { background: #fde4e1; color: #a63d31; }
-    .risk-track { height: 6px; background: #dfe6ef; border-radius: 8px; margin: 13px 0 8px; overflow: hidden; }
-    .risk-fill { height: 100%; width: 0; background: #d5a333; border-radius: inherit; transition: width .25s ease; }
-    .risk-copy { color: #748198; font-size: 11px; line-height: 1.5; }
-    .notice { margin-top: 19px; border-left: 3px solid #c9f36a; padding: 2px 0 2px 11px; color: #718097; font-size: 11px; line-height: 1.55; }
-    .error { min-height: 18px; color: #a63d31; font-size: 12px; }
-    footer { color: #93a0b2; text-align: center; font-size: 11px; margin-top: 28px; }
-    @media (max-width: 760px) {
-      .layout { grid-template-columns: 1fr; }
-      .result-card { position: static; }
-      main { padding-top: 30px; }
-      .data-loop-head { flex-direction: column; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(1200px 500px at 15% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+        radial-gradient(900px 450px at 88% 0%, rgba(56, 189, 248, 0.07), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
     }
-    @media (max-width: 480px) {
-      .topbar-inner, main { width: min(100% - 28px, 1120px); }
-      .form-card, .result-card { padding: 20px; }
-      .grid { gap: 12px; }
-      .badge { font-size: 10px; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.86);
+      border-bottom: 1px solid var(--border);
     }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #04131c;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.04em;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .hero p {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 720px;
+    }
+    .hero-meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    /* Status toast */
+    .status-banner {
+      display: none;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+    }
+    .status-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .status-banner.ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
+    .status-banner.error { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.12); color: #fecdd3; }
+
+    /* Grids & Cards */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    @media (max-width: 1024px) {
+      .col-8, .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
+      .col-3 { grid-column: span 6; }
+    }
+    @media (max-width: 640px) {
+      .col-3 { grid-column: span 12; }
+      .hero-meta { text-align: left; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 33, 56, 0.55), rgba(17, 26, 46, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-cyan { background: var(--cyan-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-rose { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-slate { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid var(--border-strong); }
+
+    /* KPI tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 750;
+      font-family: var(--mono);
+      letter-spacing: -0.02em;
+    }
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Map */
+    .map-shell {
+      position: relative;
+      background: radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.12), rgba(7, 11, 20, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      min-height: 290px;
+    }
+    .map-svg {
+      width: 100%;
+      height: 295px;
+      display: block;
+    }
+    .map-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* Source list */
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .source-row {
+      background: rgba(7, 11, 20, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .source-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .source-name { font-size: 13.5px; font-weight: 700; }
+    .source-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .source-license {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      background: rgba(7, 11, 20, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 14px 10px;
+    }
+    .chart-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-title { font-size: 13px; font-weight: 700; }
+    .chart-note { font-size: 11.5px; color: var(--text-dim); }
+    .chart-svg { width: 100%; height: 215px; display: block; overflow: visible; }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--text);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: none;
+      min-width: 175px;
+    }
+    .tooltip strong { display: block; margin-bottom: 4px; font-family: var(--mono); color: #6ee7b7; }
+    .tooltip div { display: flex; justify-content: space-between; gap: 12px; color: var(--text-muted); }
+    .tooltip span { color: var(--text); font-family: var(--mono); font-weight: 600; }
+
+    /* Horizontal bars (vessel mix & road types) */
+    .bar-list { display: flex; flex-direction: column; gap: 10px; }
+    .bar-item { display: flex; flex-direction: column; gap: 5px; }
+    .bar-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      gap: 8px;
+    }
+    .bar-item-top span:last-child { font-family: var(--mono); color: var(--text-muted); }
+    .bar-track {
+      height: 7px;
+      background: rgba(148, 163, 184, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+    }
+
+    /* Weather waypoint cards */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) { .weather-grid { grid-template-columns: 1fr; } }
+
+    .wp-card {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .wp-name { font-size: 14px; font-weight: 700; }
+    .wp-temp {
+      font-size: 26px;
+      font-weight: 750;
+      font-family: var(--mono);
+    }
+    .wp-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .wp-stats strong {
+      display: block;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .honesty-note {
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 12px;
+      color: #bae6fd;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .footer a { color: var(--cyan); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><span class="brand-mark">DA</span><span>DATA AFRICAN</span></div>
-      <span class="badge">TRADE INTELLIGENCE · PILOTE</span>
+      <div class="brand">
+        <div class="brand-mark">DA</div>
+        <div>
+          <div class="brand-title">DATA AFRICAN</div>
+          <div class="brand-sub">Observatoire Économique · Couche Données v1</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill" id="coverage-pill"><span class="dot"></span>Chargement des sources…</span>
+        <button class="btn btn-primary" id="btn-refresh-ports" type="button">↻ Actualiser Ports (IMF)</button>
+        <button class="btn" id="btn-refresh-weather" type="button">↻ Actualiser Météo</button>
+      </div>
     </div>
   </header>
-  <main>
-    <section class="intro">
-      <div class="eyebrow">Mombasa → Kampala</div>
-      <h1>Anticipez le coût de votre opération.</h1>
-      <p>Simulez le coût rendu de votre marchandise et visualisez les facteurs de risque du corridor avant d’engager votre capital.</p>
-    </section>
-    <section class="card data-loop" aria-live="polite">
-      <div class="data-loop-head">
-        <div>
-          <div class="eyebrow">Mémoire des données</div>
-          <h2>Chaque opération terminée peut apprendre au système.</h2>
-          <p class="data-loop-copy" id="data-summary-copy">Chargement du registre local…</p>
-        </div>
-        <div class="loop-actions">
-          <a href="/v1/data/training.csv">Télécharger le jeu d’entraînement</a>
-          <button type="button" class="secondary" id="collect-weather">Collecter la météo</button>
-          <button type="button" id="train-model">Évaluer un modèle ML</button>
-        </div>
-      </div>
-      <p class="model-status" id="collection-status">La météo sera collectée à la demande depuis Open-Meteo pour les trois étapes du corridor.</p>
-      <div class="metrics">
-        <div class="metric"><strong id="observation-count">—</strong><span>observations de sources</span></div>
-        <div class="metric"><strong id="estimate-count">—</strong><span>simulations enregistrées</span></div>
-        <div class="metric"><strong id="completed-count">—</strong><span>résultats réels associés</span></div>
-      </div>
-      <p class="model-status" id="model-status">Les estimations seules ne servent pas de vérité terrain : il faut les coûts réellement constatés.</p>
-    </section>
-    <div class="layout">
-      <form class="card form-card" id="estimate-form">
-        <h2 class="card-heading">Votre opération commerciale</h2>
-        <p class="muted">Renseignez vos coûts connus. Vous pouvez ajuster chaque hypothèse.</p>
-        <div class="grid">
-          <label>Origine<input name="origin" value="Port of Mombasa" required minlength="2"></label>
-          <label>Destination<input name="destination" value="Kampala" required minlength="2"></label>
-        </div>
-        <div class="section-label">Valeur et coûts (USD)</div>
-        <div class="grid">
-          <label class="suffix">Valeur de la marchandise<input name="goods_value_usd" type="number" min="0.01" step="any" value="10000" required><span>USD</span></label>
-          <label class="suffix">Fret<input name="freight_usd" type="number" min="0" step="any" value="1200" required><span>USD</span></label>
-          <label class="suffix">Assurance<input name="insurance_usd" type="number" min="0" step="any" value="100"><span>USD</span></label>
-          <label class="suffix">Droits de douane<input name="customs_percent" type="number" min="0" max="100" step="any" value="25" required><span>%</span></label>
-          <label class="suffix">Manutention portuaire<input name="port_handling_usd" type="number" min="0" step="any" value="300"><span>USD</span></label>
-          <label class="suffix">Transport intérieur<input name="inland_transport_usd" type="number" min="0" step="any" value="900"><span>USD</span></label>
-          <label class="suffix">Autres coûts<input name="other_costs_usd" type="number" min="0" step="any" value="0"><span>USD</span></label>
-        </div>
-        <div class="section-label">Contexte du corridor</div>
-        <div class="grid">
-          <label class="suffix">Attente au port<input name="port_wait_hours" type="number" min="0" step="any" value="24"><span>heures</span></label>
-          <label class="suffix">Occupation des quais<input name="berth_percent" type="number" min="0" max="100" step="any" value="88"><span>%</span></label>
-          <label>Météo prévue
-            <select name="weather_risk">
-              <option value="LOW">Faible</option>
-              <option value="MODERATE" selected>Modérée</option>
-              <option value="HIGH">Élevée</option>
-            </select>
-          </label>
-        </div>
-        <div class="actions">
-          <button type="submit" id="submit-button">Calculer l’estimation</button>
-          <span class="fineprint">Résultat indicatif, basé sur les valeurs saisies.</span>
-        </div>
-        <p class="error" id="error-message" role="alert"></p>
-      </form>
 
-      <aside class="card result-card" aria-live="polite">
-        <div class="result-top">
-          <h2 class="card-heading">Estimation du coût rendu</h2>
-          <span class="pilot">CORRIDOR PILOTE</span>
-        </div>
-        <p class="route" id="route">Port of Mombasa → Kampala</p>
-        <div class="estimate-ref" id="estimate-reference"></div>
-        <div class="total" id="landed-cost">—</div>
-        <div class="result-hint">Coût estimé à destination</div>
-        <div class="divider"></div>
-        <div class="line-item"><span>Valeur marchandise</span><strong id="goods-value">—</strong></div>
-        <div class="line-item"><span>Droits de douane estimés</span><strong id="customs-duty">—</strong></div>
-        <div class="line-item"><span>Coûts logistiques</span><strong id="logistics-cost">—</strong></div>
-        <div class="line-item"><span>Coût / valeur marchandise</span><strong id="cost-ratio">—</strong></div>
-        <div class="line-item" id="model-prediction-row" hidden><span>Prédiction ML (expérimentale)</span><strong id="model-prediction"></strong></div>
-        <div class="risk-box">
-          <div class="risk-row"><span>Indice de risque corridor</span><span class="risk-level risk-moderate" id="risk-level">À calculer</span></div>
-          <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
-          <div class="risk-copy" id="risk-copy">Calculé à partir du temps d’attente, de l’occupation des quais et du niveau de risque météo saisis.</div>
-        </div>
-        <p class="notice">Ce prototype ne consulte pas encore de tarifs douaniers, de cotations de fret ou de données portuaires en temps réel. Vérifiez les hypothèses avant toute décision commerciale.</p>
-        <form class="feedback-panel" id="outcome-form" hidden>
-          <h3>Après l’opération : qu’est-ce qui s’est réellement passé ?</h3>
-          <p>Ces résultats réels sont la cible d’apprentissage. Ne les renseigne que lorsque tu les connais.</p>
-          <div class="grid">
-            <label class="suffix">Coût total constaté<input name="actual_landed_cost_usd" type="number" min="0.01" step="any" required><span>USD</span></label>
-            <label class="suffix">Durée réelle<input name="actual_transit_hours" type="number" min="0" step="any"><span>heures</span></label>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Infrastructure d'intelligence économique africaine</div>
+        <h1 id="corridor-title">Corridor Mombasa → Nairobi → Kampala</h1>
+        <p>
+          Cette interface reflète strictement les données réelles actuellement collectées dans la plateforme
+          — aucun chiffre simulé, aucune estimation manuelle. Chaque nouvelle source ajoutée enrichit cet observatoire.
+        </p>
+      </div>
+      <div class="hero-meta" id="hero-meta">Synchronisation…</div>
+    </section>
+
+    <div class="status-banner" id="status-banner" role="status" aria-live="polite"></div>
+
+    <!-- Row 1: Map + Active Sources -->
+    <section class="grid-12">
+      <article class="card col-7">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Périmètre géographique actif</div>
+            <div class="card-title">Entités couvertes — Afrique de l'Est</div>
+            <div class="card-sub">Coordonnées WGS84 réelles des nœuds connectés à la base</div>
           </div>
-          <button type="submit" id="outcome-button">Enregistrer le résultat réel</button>
-          <p class="error" id="outcome-message" role="status"></p>
-        </form>
-      </aside>
-    </div>
-    <footer>DATA AFRICAN · Comprendre les coûts. Rendre les risques visibles.</footer>
+          <span class="badge badge-cyan" id="nodes-badge">3 nœuds actifs</span>
+        </div>
+
+        <div class="map-shell">
+          <svg class="map-svg" id="corridor-map" viewBox="0 0 640 310" aria-label="Carte du corridor Mombasa Nairobi Kampala"></svg>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Port maritime (IMF PortWatch)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Hub routier &amp; météo (OSM + Open-Meteo)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Point météo corridor (Open-Meteo)</span>
+        </div>
+      </article>
+
+      <article class="card col-5">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Provenance &amp; Qualité</div>
+            <div class="card-title">Sources de données connectées</div>
+            <div class="card-sub">État vérifié de la couche d'ingestion locale</div>
+          </div>
+          <span class="badge badge-green" id="sources-badge">—</span>
+        </div>
+
+        <div class="source-list" id="source-list"></div>
+
+        <div class="honesty-note">
+          <strong>Évolution progressive :</strong> les modules suivants (autres ports africains, prix réels de marchés WFP/FAO, indicateurs macro Banque Mondiale) s'afficheront ici dès qu'ils seront connectés à la base.
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 2: IMF PortWatch Real Maritime Intelligence -->
+    <section class="card" id="ports-section">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Couche maritime · IMF PortWatch (AIS satellitaire)</div>
+          <div class="card-title" id="port-title">Port of Mombasa (KE MBA · port757)</div>
+          <div class="card-sub" id="port-subtitle">Escales quotidiennes et flux commerciaux maritimes en tonnes métriques</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-green" id="port-quality-badge">Observé quotidien</span>
+          <span class="badge badge-slate" id="port-activity-badge">—</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="port-kpis"></div>
+
+      <div class="grid-12">
+        <div class="chart-box col-7">
+          <div class="chart-title-row">
+            <span class="chart-title">Escales quotidiennes &amp; moyenne mobile 7 jours</span>
+            <span class="chart-note">Survolez une barre pour le détail journalier</span>
+          </div>
+          <svg class="chart-svg" id="portcalls-chart" viewBox="0 0 640 215"></svg>
+        </div>
+
+        <div class="chart-box col-5">
+          <div class="chart-title-row">
+            <span class="chart-title">Volumes Import / Export quotidiens (MT)</span>
+            <span class="chart-note">Vert : Imports · Cyan : Exports</span>
+          </div>
+          <svg class="chart-svg" id="trade-chart" viewBox="0 0 460 215"></svg>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-title-row">
+          <span class="chart-title">Répartition des escales par type de navire (période observée)</span>
+          <span class="chart-note" id="vessel-mix-total">—</span>
+        </div>
+        <div class="bar-list" id="vessel-mix-bars"></div>
+      </div>
+    </section>
+
+    <!-- Row 3: Weather + OSM Road Infrastructure -->
+    <section class="grid-12">
+      <article class="card col-7">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Conditions physiques · Open-Meteo</div>
+            <div class="card-title">Météo &amp; risque transport sur le corridor</div>
+            <div class="card-sub" id="weather-subtitle">Prévisions horaires réelles sur les 24 prochaines heures</div>
+          </div>
+          <span class="badge badge-cyan" id="weather-mode-badge">—</span>
+        </div>
+
+        <div class="weather-grid" id="weather-grid"></div>
+      </article>
+
+      <article class="card col-5">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Infrastructure physique · OpenStreetMap</div>
+            <div class="card-title">Réseau routier cartographié</div>
+            <div class="card-sub" id="roads-subtitle">Extrait Parquet vérifié</div>
+          </div>
+          <span class="badge badge-slate">Graphe statique</span>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));" id="roads-kpis"></div>
+
+        <div class="bar-list" id="roads-bars"></div>
+
+        <div class="honesty-note" id="roads-note">
+          Couverture actuelle : Nairobi uniquement. L'extraction routière complète du corridor Mombasa–Kampala viendra enrichir ce bloc.
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>DATA AFRICAN · Infrastructure d'intelligence économique africaine</span>
+      <span>API REST disponible sur <a href="/docs" target="_blank" rel="noopener">/docs</a> · <a href="/v1/observatory/overview" target="_blank" rel="noopener">/v1/observatory/overview</a></span>
+    </footer>
   </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
   <script>
-    const form = document.getElementById("estimate-form");
-    const button = document.getElementById("submit-button");
-    const errorMessage = document.getElementById("error-message");
-    const money = new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 2
-    });
-    const trainButton = document.getElementById("train-model");
-    const collectWeatherButton = document.getElementById("collect-weather");
-    const outcomeForm = document.getElementById("outcome-form");
-    let activeEstimateId = null;
+    const fmtInt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+    const fmtDec = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+    const tooltip = document.getElementById("tooltip");
 
-    async function refreshDataSummary() {
+    function showTooltip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      const pad = 14;
+      let left = evt.clientX + pad;
+      let top = evt.clientY - 12;
+      if (left + 210 > window.innerWidth) left = evt.clientX - 215;
+      if (top + 120 > window.innerHeight) top = window.innerHeight - 130;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = Math.max(8, top) + "px";
+    }
+    function hideTooltip() {
+      tooltip.style.display = "none";
+    }
+
+    function setBanner(message, type) {
+      const el = document.getElementById("status-banner");
+      if (!message) {
+        el.className = "status-banner";
+        el.textContent = "";
+        return;
+      }
+      el.className = `status-banner show ${type}`;
+      el.textContent = message;
+    }
+
+    function riskBadge(level) {
+      if (level === "HIGH") return '<span class="badge badge-rose">Risque élevé</span>';
+      if (level === "MODERATE") return '<span class="badge badge-amber">Risque modéré</span>';
+      return '<span class="badge badge-green">Risque faible</span>';
+    }
+
+    function activityBadge(level) {
+      if (level === "HIGH") return { text: "Activité élevée", cls: "badge-amber" };
+      if (level === "LOW") return { text: "Activité basse", cls: "badge-cyan" };
+      return { text: "Activité normale", cls: "badge-green" };
+    }
+
+    function renderMap(overview) {
+      const svg = document.getElementById("corridor-map");
+      const nodes = overview.corridor.nodes || [];
+      document.getElementById("nodes-badge").textContent = `${nodes.length} nœuds actifs`;
+
+      // Geographic bounds covering Uganda, Kenya & Mombasa coast (lon 31..41.5, lat -5.2..1.8)
+      const lonMin = 30.8, lonMax = 41.6, latMin = -5.2, latMax = 1.8;
+      const W = 640, H = 310;
+      const proj = (lon, lat) => [
+        ((lon - lonMin) / (lonMax - lonMin)) * W,
+        ((latMax - lat) / (latMax - latMin)) * H,
+      ];
+
+      // Subtle coordinate grid
+      let gridSvg = "";
+      for (let lon = 32; lon <= 41; lon += 2) {
+        const [x] = proj(lon, 0);
+        gridSvg += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(148,163,184,0.08)" stroke-dasharray="3 4"/>`;
+        gridSvg += `<text x="${x + 4}" y="${H - 8}" fill="#475569" font-size="10" font-family="monospace">${lon}°E</text>`;
+      }
+      for (let lat = -4; lat <= 1; lat += 2) {
+        const [, y] = proj(32, lat);
+        gridSvg += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="rgba(148,163,184,0.08)" stroke-dasharray="3 4"/>`;
+        gridSvg += `<text x="8" y="${y - 4}" fill="#475569" font-size="10" font-family="monospace">${lat === 0 ? "0° Éq." : Math.abs(lat) + "°S"}</text>`;
+      }
+
+      // Stylized Indian Ocean coast polygon (east of Kenya coastline)
+      const coastPts = [
+        [41.5, 1.8], [41.5, -5.2], [39.1, -5.2], [39.45, -4.65],
+        [39.66, -4.05], [40.12, -3.22], [40.90, -2.27], [41.5, -1.6]
+      ].map(([lo, la]) => proj(lo, la).join(",")).join(" ");
+
+      // Stylized Lake Victoria ellipse near Kampala
+      const [lvx, lvy] = proj(33.2, -1.0);
+
+      // Country labels
+      const [kx, ky] = proj(37.6, 0.55);
+      const [ux, uy] = proj(32.1, 1.1);
+      const [ox, oy] = proj(40.55, -3.9);
+
+      // Corridor polyline
+      const coords = nodes.map(n => proj(n.longitude, n.latitude));
+      const polyline = coords.map(c => c.join(",")).join(" ");
+
+      const weatherByName = Object.fromEntries(
+        (overview.weather.waypoints || []).map(w => [w.name.toLowerCase(), w])
+      );
+
+      let nodesSvg = "";
+      nodes.forEach((n, idx) => {
+        const [x, y] = coords[idx];
+        const color = idx === 0 ? "#10b981" : idx === 1 ? "#38bdf8" : "#f59e0b";
+        const labelX = idx === 0 ? x - 14 : x + 14;
+        const anchor = idx === 0 ? "end" : "start";
+        const w = weatherByName[n.name.replace("Port of ", "").toLowerCase()];
+        const extra = idx === 0 && overview.ports.available
+          ? `${overview.ports.metrics.latest_portcalls} escales · ${fmtInt.format(overview.ports.metrics.latest_import_mt)} MT`
+          : w
+            ? `${w.temperature_2m}°C · pluie ${w.rain_mm} mm`
+            : n.locode || "";
+
+        nodesSvg += `
+          <g class="map-node" data-idx="${idx}" style="cursor:pointer;">
+            <circle cx="${x}" cy="${y}" r="14" fill="${color}" opacity="0.16"/>
+            <circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#070b14" stroke-width="2"/>
+            <text x="${labelX}" y="${y - 4}" text-anchor="${anchor}" fill="#f1f5f9" font-size="12.5" font-weight="700">${n.name}</text>
+            <text x="${labelX}" y="${y + 11}" text-anchor="${anchor}" fill="#94a3b8" font-size="10.5" font-family="monospace">${extra}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = `
+        ${gridSvg}
+        <polygon points="${coastPts}" fill="rgba(56,189,248,0.11)" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+        <ellipse cx="${lvx}" cy="${lvy}" rx="46" ry="54" fill="rgba(56,189,248,0.10)" stroke="rgba(56,189,248,0.22)"/>
+        <text x="${ux}" y="${uy}" fill="rgba(148,163,184,0.35)" font-size="12" font-weight="700" letter-spacing="3">OUGANDA</text>
+        <text x="${kx}" y="${ky}" fill="rgba(148,163,184,0.35)" font-size="12" font-weight="700" letter-spacing="3">KENYA</text>
+        <text x="${ox}" y="${oy}" fill="rgba(56,189,248,0.45)" font-size="10.5" font-weight="600" text-anchor="middle">OCÉAN INDIEN</text>
+        <polyline points="${polyline}" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="2.5" stroke-dasharray="6 5"/>
+        ${nodesSvg}
+      `;
+    }
+
+    function renderSources(overview) {
+      const sources = overview.sources || [];
+      const activeCount = sources.filter(s => s.status === "active").length;
+      document.getElementById("sources-badge").textContent = `${activeCount}/${sources.length} actives`;
+      document.getElementById("coverage-pill").innerHTML =
+        `<span class="dot"></span>${activeCount} sources actives · ${overview.corridor.countries.join(" / ")}`;
+
+      const qualityLabels = {
+        observed_daily: { label: "Observé quotidien", cls: "badge-green" },
+        forecast: { label: "Prévision horaire", cls: "badge-cyan" },
+        static_graph: { label: "Graphe statique", cls: "badge-slate" },
+        missing: { label: "Non collecté", cls: "badge-rose" },
+      };
+
+      const container = document.getElementById("source-list");
+      container.innerHTML = sources.map(s => {
+        const q = qualityLabels[s.quality] || { label: s.quality, cls: "badge-slate" };
+        const updated = s.last_updated ? String(s.last_updated).slice(0, 10) : "—";
+        return `
+          <div class="source-row">
+            <div class="source-row-top">
+              <div>
+                <div class="source-name">${s.name}</div>
+                <div style="font-size:11.5px;color:var(--text-dim);">${s.category}</div>
+              </div>
+              <span class="badge ${q.cls}">${q.label}</span>
+            </div>
+            <div class="source-meta">
+              <span>${s.coverage}</span>
+              <span style="font-family:var(--mono);color:var(--text);">${fmtInt.format(s.record_count)} ${s.record_unit}</span>
+            </div>
+            <div class="source-license">Dernière donnée : ${updated} · ${s.license}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPorts(ports) {
+      if (!ports || !ports.available) {
+        document.getElementById("port-kpis").innerHTML =
+          '<div class="honesty-note" style="grid-column:1/-1;">Aucune donnée IMF PortWatch collectée. Cliquez sur « Actualiser Ports (IMF) ».</div>';
+        return;
+      }
+
+      const m = ports.metrics;
+      document.getElementById("port-title").textContent =
+        `${ports.port_name} (${ports.locode || ports.port_id} · ${ports.port_id})`;
+      document.getElementById("port-subtitle").textContent =
+        `Période observée : ${m.date_start} → ${m.date_end} (${m.days_observed} jours réels · ${ports.country})`;
+
+      const act = activityBadge(ports.latest_activity_level);
+      const actEl = document.getElementById("port-activity-badge");
+      actEl.textContent = act.text;
+      actEl.className = `badge ${act.cls}`;
+
+      const ratioImEx = m.total_export_mt > 0 ? (m.total_import_mt / m.total_export_mt).toFixed(1) : "—";
+
+      document.getElementById("port-kpis").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label"><span>Escales (dernier jour)</span><span>${m.date_end}</span></div>
+          <div class="kpi-value">${fmtInt.format(m.latest_portcalls)}</div>
+          <div class="kpi-foot">Moy. 7j : ${fmtDec.format(ports.latest_rolling_7d_portcalls)} · Moy. ${m.days_observed}j : ${fmtDec.format(m.avg_daily_portcalls)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Imports maritimes</span><span>Dernier jour</span></div>
+          <div class="kpi-value" style="color:#6ee7b7;">${fmtInt.format(m.latest_import_mt)} <span style="font-size:13px;font-weight:500;">MT</span></div>
+          <div class="kpi-foot">Total ${m.days_observed}j : ${fmtInt.format(m.total_import_mt)} MT</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Exports maritimes</span><span>Dernier jour</span></div>
+          <div class="kpi-value" style="color:#7dd3fc;">${fmtInt.format(m.latest_export_mt)} <span style="font-size:13px;font-weight:500;">MT</span></div>
+          <div class="kpi-foot">Total ${m.days_observed}j : ${fmtInt.format(m.total_export_mt)} MT</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Ratio Import / Export</span><span>${m.days_observed} jours</span></div>
+          <div class="kpi-value">${ratioImEx}×</div>
+          <div class="kpi-foot">Moy. quotidienne import : ${fmtInt.format(m.avg_daily_import_mt)} MT</div>
+        </div>
+      `;
+
+      renderPortcallsChart(ports.daily_activity);
+      renderTradeChart(ports.daily_activity);
+      renderVesselMix(ports.vessel_mix);
+    }
+
+    function renderPortcallsChart(rows) {
+      const svg = document.getElementById("portcalls-chart");
+      const W = 640, H = 215, padL = 34, padR = 12, padT = 14, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(...rows.map(r => Math.max(r.portcalls, r.rolling_7d_portcalls)), 1) * 1.15;
+      const barW = Math.max(4, (plotW / rows.length) - 4);
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxVal / 4) * i;
+        const y = padT + plotH - (val / maxVal) * plotH;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.1)"/>`;
+        grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${Math.round(val)}</text>`;
+      }
+
+      let bars = "";
+      const linePts = [];
+      rows.forEach((r, idx) => {
+        const cx = padL + (idx + 0.5) * (plotW / rows.length);
+        const h = (r.portcalls / maxVal) * plotH;
+        const y = padT + plotH - h;
+        const color = r.activity_level === "HIGH" ? "#f59e0b" : r.activity_level === "LOW" ? "#38bdf8" : "#10b981";
+        bars += `<rect class="pc-bar" data-idx="${idx}" x="${cx - barW / 2}" y="${y}" width="${barW}" height="${Math.max(1, h)}" rx="3" fill="${color}" opacity="0.85" style="cursor:pointer;"/>`;
+
+        const ly = padT + plotH - (r.rolling_7d_portcalls / maxVal) * plotH;
+        linePts.push(`${cx},${ly}`);
+
+        if (idx === 0 || idx === Math.floor(rows.length / 2) || idx === rows.length - 1) {
+          bars += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${r.date.slice(5)}</text>`;
+        }
+      });
+
+      svg.innerHTML = `
+        ${grid}
+        ${bars}
+        <polyline points="${linePts.join(" ")}" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"/>
+      `;
+
+      svg.querySelectorAll(".pc-bar").forEach(bar => {
+        bar.addEventListener("mousemove", e => {
+          const r = rows[Number(bar.dataset.idx)];
+          showTooltip(e, `
+            <strong>${r.date}</strong>
+            <div>Escales : <span>${r.portcalls}</span></div>
+            <div>Moy. mobile 7j : <span>${r.rolling_7d_portcalls}</span></div>
+            <div>Imports : <span>${fmtInt.format(r.import_mt)} MT</span></div>
+            <div>Exports : <span>${fmtInt.format(r.export_mt)} MT</span></div>
+          `);
+        });
+        bar.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderTradeChart(rows) {
+      const svg = document.getElementById("trade-chart");
+      const W = 460, H = 215, padL = 48, padR = 10, padT = 14, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(...rows.map(r => r.total_trade_mt), 1) * 1.1;
+      const barW = Math.max(3, (plotW / rows.length) - 3);
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxVal / 4) * i;
+        const y = padT + plotH - (val / maxVal) * plotH;
+        const label = val >= 1000 ? `${Math.round(val / 1000)}k` : `${Math.round(val)}`;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.1)"/>`;
+        grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${label}</text>`;
+      }
+
+      let bars = "";
+      rows.forEach((r, idx) => {
+        const cx = padL + (idx + 0.5) * (plotW / rows.length);
+        const impH = (r.import_mt / maxVal) * plotH;
+        const expH = (r.export_mt / maxVal) * plotH;
+        const impY = padT + plotH - impH;
+        const expY = impY - expH;
+        bars += `<g class="tr-bar" data-idx="${idx}" style="cursor:pointer;">
+          <rect x="${cx - barW / 2}" y="${impY}" width="${barW}" height="${Math.max(0.5, impH)}" fill="#10b981" opacity="0.88"/>
+          <rect x="${cx - barW / 2}" y="${expY}" width="${barW}" height="${Math.max(0.5, expH)}" fill="#38bdf8" opacity="0.95"/>
+        </g>`;
+        if (idx === 0 || idx === Math.floor(rows.length / 2) || idx === rows.length - 1) {
+          bars += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${r.date.slice(5)}</text>`;
+        }
+      });
+
+      svg.innerHTML = `${grid}${bars}`;
+      svg.querySelectorAll(".tr-bar").forEach(g => {
+        g.addEventListener("mousemove", e => {
+          const r = rows[Number(g.dataset.idx)];
+          showTooltip(e, `
+            <strong>${r.date}</strong>
+            <div>Imports : <span>${fmtInt.format(r.import_mt)} MT</span></div>
+            <div>Exports : <span>${fmtInt.format(r.export_mt)} MT</span></div>
+            <div>Total : <span>${fmtInt.format(r.total_trade_mt)} MT</span></div>
+          `);
+        });
+        g.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderVesselMix(mix) {
+      const labels = [
+        ["container", "Porte-conteneurs"],
+        ["dry_bulk", "Vrac sec (Dry Bulk)"],
+        ["general_cargo", "Cargo général"],
+        ["tanker", "Pétroliers & Chimiquiers"],
+        ["roro", "Ro-Ro (véhicules)"],
+      ];
+      const total = Object.values(mix || {}).reduce((a, b) => a + b, 0);
+      document.getElementById("vessel-mix-total").textContent = `${fmtInt.format(total)} escales cumulées`;
+
+      document.getElementById("vessel-mix-bars").innerHTML = labels.map(([key, label]) => {
+        const count = (mix && mix[key]) || 0;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="bar-item">
+            <div class="bar-item-top">
+              <span>${label}</span>
+              <span>${fmtInt.format(count)} (${pct} %)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWeather(weather) {
+      const badge = document.getElementById("weather-mode-badge");
+      if (!weather || !weather.available) {
+        badge.textContent = "Non collecté";
+        document.getElementById("weather-grid").innerHTML =
+          '<div class="honesty-note" style="grid-column:1/-1;">Cliquez sur « Actualiser Météo » pour collecter les prévisions sur Mombasa, Nairobi et Kampala.</div>';
+        return;
+      }
+
+      badge.textContent = weather.coverage_mode === "corridor_3_points"
+        ? "3 étapes corridor"
+        : "1 point (ancien fichier — actualisez)";
+
+      document.getElementById("weather-subtitle").textContent =
+        `Dernière collecte : ${String(weather.updated_at).slice(0, 16).replace("T", " ")} UTC · ${fmtInt.format(weather.total_hourly_records)} points horaires`;
+
+      document.getElementById("weather-grid").innerHTML = weather.waypoints.map(wp => {
+        const series = wp.next_24h_series || [];
+        const maxRain = Math.max(...series.map(p => p.rain), 1);
+        const bars = series.map((p, i) => {
+          const x = (i / Math.max(series.length, 1)) * 180;
+          const h = Math.max(2, (p.rain / maxRain) * 28);
+          return `<rect x="${x}" y="${30 - h}" width="5.5" height="${h}" rx="1.5" fill="${p.rain > 2 ? '#f59e0b' : '#38bdf8'}" opacity="0.85"/>`;
+        }).join("");
+
+        return `
+          <div class="wp-card">
+            <div class="wp-top">
+              <span class="wp-name">${wp.name}</span>
+              ${riskBadge(wp.transport_risk_level)}
+            </div>
+            <div class="wp-temp">${fmtDec.format(wp.temperature_2m)}°C</div>
+            <div class="wp-stats">
+              <div>Pluie (max 24h)<strong>${fmtDec.format(wp.next_24h_max_rain_mm)} mm</strong></div>
+              <div>Vent (max 24h)<strong>${fmtDec.format(wp.next_24h_max_wind_kmh)} km/h</strong></div>
+              <div>Humidité<strong>${fmtInt.format(wp.relative_humidity_2m)} %</strong></div>
+              <div>Pluie act.<strong>${fmtDec.format(wp.rain_mm)} mm</strong></div>
+            </div>
+            <div>
+              <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:4px;">Précipitations prévues (24h)</div>
+              <svg viewBox="0 0 180 32" style="width:100%;height:32px;display:block;">${bars}</svg>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRoads(roads) {
+      if (!roads || !roads.available) {
+        document.getElementById("roads-kpis").innerHTML =
+          '<div class="honesty-note" style="grid-column:1/-1;">Aucun extrait routier Parquet présent.</div>';
+        return;
+      }
+
+      document.getElementById("roads-subtitle").textContent = roads.coverage_area;
+      document.getElementById("roads-kpis").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label"><span>Segments routiers</span></div>
+          <div class="kpi-value">${fmtInt.format(roads.segment_count)}</div>
+          <div class="kpi-foot">Nœuds &amp; arêtes nettoyés</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Longueur totale</span></div>
+          <div class="kpi-value">${fmtDec.format(roads.total_length_km)} <span style="font-size:13px;">km</span></div>
+          <div class="kpi-foot">Dont ${fmtDec.format(roads.arterial_km)} km d'axes majeurs</div>
+        </div>
+      `;
+
+      const top = roads.top_road_types || [];
+      const maxCount = Math.max(...top.map(r => r.count), 1);
+      document.getElementById("roads-bars").innerHTML = top.map(r => {
+        const pct = Math.max(3, Math.round((r.count / maxCount) * 100));
+        return `
+          <div class="bar-item">
+            <div class="bar-item-top">
+              <span style="text-transform:capitalize;">${r.highway.replaceAll("_", " ")}</span>
+              <span>${fmtInt.format(r.count)} seg. · ${fmtDec.format(r.length_km)} km</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadOverview() {
       try {
-        const response = await fetch("/v1/data/summary");
-        if (!response.ok) throw new Error("Impossible de lire le registre de données.");
-        const summary = await response.json();
-        document.getElementById("observation-count").textContent = summary.observation_count;
-        document.getElementById("estimate-count").textContent = summary.estimate_count;
-        document.getElementById("completed-count").textContent = summary.completed_trade_count;
-        const sources = summary.observation_sources
-          .map((item) => `${item.source}: ${item.count} (${item.quality})`)
-          .join(" · ");
-        document.getElementById("data-summary-copy").textContent =
-          `${sources || "Aucune nouvelle observation archivée"} · ${summary.raw_files_present} fichiers bruts historiques dans data/raw · registre local : data/economic_signals.sqlite3.`;
+        const res = await fetch("/v1/observatory/overview");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
 
-        const model = summary.model;
-        const required = summary.training_records_required;
-        document.getElementById("model-status").textContent =
-          model.status === "trained" || model.status === "previous_model_retained"
-            ? `Modèle expérimental actif · MAE validation : ${money.format(model.model_mae_usd)} · ${model.training_records} opérations d’entraînement.`
-            : model.status === "baseline_retained"
-              ? `${summary.completed_trade_count} résultats disponibles, mais le candidat ML n’a pas surpassé la méthode de base. Pas de modèle ML actif.`
-              : `${summary.completed_trade_count}/${required} résultats réels requis avant le premier entraînement. Pas de modèle actif pour l’instant.`;
-      } catch (error) {
-        document.getElementById("data-summary-copy").textContent = error.message;
+        document.getElementById("corridor-title").textContent = data.corridor.name;
+        document.getElementById("hero-meta").textContent =
+          `Mis à jour : ${data.generated_at_utc.slice(0, 19).replace("T", " ")} UTC · ${data.storage.observation_count} snapshot(s) archivé(s)`;
+
+        renderMap(data);
+        renderSources(data);
+        renderPorts(data.ports);
+        renderWeather(data.weather);
+        renderRoads(data.roads);
+      } catch (err) {
+        setBanner(`Erreur lors du chargement de l'observatoire : ${err.message}`, "error");
       }
     }
 
-    collectWeatherButton.addEventListener("click", async () => {
-      collectWeatherButton.disabled = true;
-      const status = document.getElementById("collection-status");
-      status.textContent = "Récupération et archivage des prévisions météo…";
+    async function triggerCollect(endpoint, btn, label) {
+      btn.disabled = true;
+      const original = btn.textContent;
+      btn.textContent = `⏳ ${label}…`;
+      setBanner("", "");
       try {
-        const response = await fetch("/v1/data/collect/weather", { method: "POST" });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.detail || "Collecte météo impossible.");
-        const points = result.preview.map((point) =>
-          `${point.location} ${point.temperature_2m} °C, pluie ${point.rain_mm} mm`
-        );
-        status.textContent =
-          `Prévisions Open-Meteo archivées (${result.location_count} points) · ${points.join(" · ")}`;
-        await refreshDataSummary();
-      } catch (error) {
-        status.textContent = error.message || "Erreur inattendue pendant la collecte.";
+        const res = await fetch(endpoint, { method: "POST" });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || `HTTP ${res.status}`);
+        setBanner(`✅ ${label} terminée et archivée (${body.source}).`, "ok");
+        await loadOverview();
+      } catch (err) {
+        setBanner(`⚠️ Échec ${label} : ${err.message}`, "error");
       } finally {
-        collectWeatherButton.disabled = false;
+        btn.disabled = false;
+        btn.textContent = original;
       }
-    });
+    }
 
-    trainButton.addEventListener("click", async () => {
-      trainButton.disabled = true;
-      document.getElementById("model-status").textContent = "Évaluation des données réelles…";
-      try {
-        const response = await fetch("/v1/models/landed-cost/train", { method: "POST" });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.detail || "Évaluation impossible.");
-        document.getElementById("model-status").textContent =
-          result.status === "collecting_data"
-            ? `En attente : ${result.training_records}/${result.minimum_training_records} résultats réels. Aucun modèle n’a été entraîné.`
-            : result.status === "trained"
-              ? `Modèle expérimental validé sur ${result.validation_records} opérations récentes · erreur moyenne ${money.format(result.model_mae_usd)} (baseline : ${money.format(result.baseline_mae_usd)}).`
-              : result.status === "previous_model_retained"
-                ? `La nouvelle version n’a pas surpassé le modèle actif. Le modèle précédent est conservé (erreur candidat : ${money.format(result.model_mae_usd)} ; baseline : ${money.format(result.baseline_mae_usd)}).`
-              : `Le modèle n’a pas surpassé la méthode de base (erreur modèle : ${money.format(result.model_mae_usd)} ; méthode de base : ${money.format(result.baseline_mae_usd)}).`;
-        await refreshDataSummary();
-      } catch (error) {
-        document.getElementById("model-status").textContent = error.message;
-      } finally {
-        trainButton.disabled = false;
-      }
-    });
+    document.getElementById("btn-refresh-ports").addEventListener("click", (e) =>
+      triggerCollect("/v1/data/collect/ports?days=30", e.currentTarget, "Collecte IMF PortWatch")
+    );
+    document.getElementById("btn-refresh-weather").addEventListener("click", (e) =>
+      triggerCollect("/v1/data/collect/weather", e.currentTarget, "Collecte Open-Meteo")
+    );
 
-    outcomeForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const outcomeButton = document.getElementById("outcome-button");
-      const message = document.getElementById("outcome-message");
-      outcomeButton.disabled = true;
-      message.textContent = "";
-      const values = new FormData(outcomeForm);
-      const transitValue = values.get("actual_transit_hours");
-      try {
-        const response = await fetch(
-          `/v1/trade-intelligence/estimates/${activeEstimateId}/outcome`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              actual_landed_cost_usd: Number(values.get("actual_landed_cost_usd")),
-              actual_transit_hours: transitValue === "" ? null : Number(transitValue)
-            })
-          }
-        );
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.detail || "Enregistrement impossible.");
-        message.textContent = `Résultat réel sauvegardé. ${result.training_records} opération(s) labellisée(s) pour l’apprentissage.`;
-        outcomeForm.reset();
-        outcomeForm.hidden = true;
-        activeEstimateId = null;
-        await refreshDataSummary();
-      } catch (error) {
-        message.textContent = error.message || "Erreur inattendue pendant l’enregistrement.";
-      } finally {
-        outcomeButton.disabled = false;
-      }
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      errorMessage.textContent = "";
-      button.disabled = true;
-      button.textContent = "Calcul en cours…";
-
-      const values = new FormData(form);
-      const payload = {
-        origin: values.get("origin"),
-        destination: values.get("destination"),
-        goods_value_usd: Number(values.get("goods_value_usd")),
-        freight_usd: Number(values.get("freight_usd")),
-        insurance_usd: Number(values.get("insurance_usd") || 0),
-        customs_rate: Number(values.get("customs_percent")) / 100,
-        port_handling_usd: Number(values.get("port_handling_usd") || 0),
-        inland_transport_usd: Number(values.get("inland_transport_usd") || 0),
-        other_costs_usd: Number(values.get("other_costs_usd") || 0),
-        port_wait_hours: Number(values.get("port_wait_hours") || 0),
-        berth_occupancy_rate: Number(values.get("berth_percent") || 0) / 100,
-        weather_risk: values.get("weather_risk")
-      };
-
-      try {
-        const response = await fetch("/v1/trade-intelligence/estimate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.detail || "La simulation n’a pas pu être calculée.");
-        }
-
-        const result = data.estimate;
-        activeEstimateId = data.estimate_id;
-        document.getElementById("route").textContent = data.corridor;
-        document.getElementById("estimate-reference").textContent =
-          `Référence : ${data.estimate_id}`;
-        document.getElementById("landed-cost").textContent = money.format(result.landed_cost_usd);
-        document.getElementById("goods-value").textContent = money.format(payload.goods_value_usd);
-        document.getElementById("customs-duty").textContent = money.format(result.customs_duty_usd);
-        document.getElementById("logistics-cost").textContent = money.format(result.logistics_cost_usd);
-        document.getElementById("cost-ratio").textContent =
-          `${(result.landed_cost_ratio * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
-
-        const risk = document.getElementById("risk-level");
-        risk.textContent = `${result.risk_level} · ${result.risk_score}/100`;
-        risk.className = `risk-level risk-${result.risk_level.toLowerCase()}`;
-        document.getElementById("risk-fill").style.width = `${result.risk_score}%`;
-        document.getElementById("risk-copy").textContent =
-          `Score indicatif fondé sur les hypothèses saisies. Météo : ${payload.weather_risk.toLowerCase()}.`;
-        const modelPredictionRow = document.getElementById("model-prediction-row");
-        modelPredictionRow.hidden = data.model_prediction_usd === null;
-        if (data.model_prediction_usd !== null) {
-          document.getElementById("model-prediction").textContent =
-            money.format(data.model_prediction_usd);
-        }
-        document.getElementById("outcome-message").textContent = "";
-        outcomeForm.hidden = false;
-        await refreshDataSummary();
-      } catch (error) {
-        errorMessage.textContent = error.message || "Erreur inattendue pendant la simulation.";
-      } finally {
-        button.disabled = false;
-        button.textContent = "Calculer l’estimation";
-      }
-    });
-
-    refreshDataSummary();
+    loadOverview();
   </script>
 </body>
 </html>
