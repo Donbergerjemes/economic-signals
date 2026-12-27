@@ -147,11 +147,21 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Environments & secrets
 .env
+.env.*
+!.env.example
 .envrc
 .venv
+*.key
+*.pem
+*.p12
+secrets/
+
+# Local databases & models
 data/economic_signals.sqlite3*
+data/storage/*.duckdb
+data/storage/*.duckdb.wal
 data/models/
 env/
 venv/
