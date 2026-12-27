@@ -10,6 +10,8 @@ for the Mombasa -> Kampala corridor.
 """
 
 import json
+import ssl
+import httpx
 import requests
 from pathlib import Path
 
@@ -30,10 +32,22 @@ def fetch_weather() -> dict | list[dict]:
         "timezone": "GMT",
     }
 
-    response = requests.get(URL, params=params, timeout=30)
-    response.raise_for_status()
-
-    data = response.json()
+    try:
+        response = requests.get(URL, params=params, timeout=30)
+        response.raise_for_status()
+        data = response.json()
+    except requests.exceptions.SSLError:
+        # Fall back to the OS certificate trust store on hosts where certifi
+        # misses a system-trusted intermediate CA.
+        ssl_context = ssl.create_default_context()
+        httpx_response = httpx.get(
+            URL,
+            params=params,
+            timeout=30.0,
+            verify=ssl_context,
+        )
+        httpx_response.raise_for_status()
+        data = httpx_response.json()
 
     # Validate data payload structure
     validate_weather(data)

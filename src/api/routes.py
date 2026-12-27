@@ -1,11 +1,18 @@
-"""Trade Intelligence API routes."""
+"""Trade Intelligence & Economic Observatory API routes."""
+
+from __future__ import annotations
 
 import csv
 import io
+import json
+import os
 from dataclasses import asdict
 from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
 
 import httpx
+import pandas as pd
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from requests import RequestException
@@ -29,9 +36,19 @@ from src.training.landed_cost import (
     predict_landed_cost,
     train_landed_cost_model,
 )
-from src.utils.corridor import CORRIDOR_WAYPOINTS
+from src.transformation.ports_transform import save_processed_ports, transform_ports_data
+from src.utils.corridor import CORRIDOR_PORTS, CORRIDOR_WAYPOINTS
 
 router = APIRouter()
+
+_ROADS_CACHE: dict[str, Any] = {"path": None, "mtime": None, "summary": None}
+
+
+def _get_data_root() -> Path:
+    configured = os.environ.get("ECONOMIC_SIGNALS_DATA_DIR")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    return Path(__file__).resolve().parents[2] / "data"
 
 
 def _next_forecast_index(time_values: list[str]) -> int:
@@ -45,9 +62,224 @@ def _next_forecast_index(time_values: list[str]) -> int:
     return len(time_values) - 1
 
 
+def _compute_weather_risk(rain_mm: float, wind_kmh: float) -> str:
+    heavy_rain = rain_mm > 2.0
+    high_wind = wind_kmh > 25.0
+    if heavy_rain and high_wind:
+        return "HIGH"
+    if heavy_rain or high_wind:
+        return "MODERATE"
+    return "LOW"
+
+
+def _load_ports_overview(data_root: Path) -> dict[str, Any]:
+    raw_path = data_root / "raw" / "ports.json"
+    if not raw_path.is_file():
+        return {"available": False}
+
+    try:
+        raw_data = json.loads(raw_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"available": False}
+
+    if not isinstance(raw_data, dict) or not raw_data.get("daily_activity"):
+        return {"available": False}
+
+    df = transform_ports_data(raw_data)
+    daily_records = []
+    for _, row in df.iterrows():
+        daily_records.append(
+            {
+                "date": row["date"].strftime("%Y-%m-%d"),
+                "portcalls": int(row["portcalls"]),
+                "portcalls_container": int(row["portcalls_container"]),
+                "portcalls_dry_bulk": int(row["portcalls_dry_bulk"]),
+                "portcalls_general_cargo": int(row["portcalls_general_cargo"]),
+                "portcalls_roro": int(row["portcalls_roro"]),
+                "portcalls_tanker": int(row["portcalls_tanker"]),
+                "import_mt": float(row["import_mt"]),
+                "export_mt": float(row["export_mt"]),
+                "total_trade_mt": float(row["total_trade_mt"]),
+                "rolling_7d_portcalls": float(row["rolling_7d_portcalls"]),
+                "rolling_7d_trade_mt": float(row["rolling_7d_trade_mt"]),
+                "activity_level": str(row["activity_level"]),
+            }
+        )
+
+    vessel_mix = {
+        "container": int(df["portcalls_container"].sum()),
+        "dry_bulk": int(df["portcalls_dry_bulk"].sum()),
+        "general_cargo": int(df["portcalls_general_cargo"].sum()),
+        "tanker": int(df["portcalls_tanker"].sum()),
+        "roro": int(df["portcalls_roro"].sum()),
+    }
+
+    latest_row = daily_records[-1]
+    return {
+        "available": True,
+        "source": raw_data.get("source", "imf-portwatch"),
+        "license": raw_data.get("license", "IMF PortWatch Open Data"),
+        "port_id": raw_data.get("port_id"),
+        "locode": raw_data.get("locode"),
+        "port_name": raw_data.get("port_name"),
+        "country": raw_data.get("country"),
+        "iso3": raw_data.get("iso3"),
+        "captured_at": raw_data.get("timestamp_utc"),
+        "data_quality": raw_data.get("data_quality", "observed_daily"),
+        "latest_activity_level": latest_row["activity_level"],
+        "latest_rolling_7d_portcalls": latest_row["rolling_7d_portcalls"],
+        "metrics": raw_data.get("metrics", {}),
+        "vessel_mix": vessel_mix,
+        "daily_activity": daily_records,
+    }
+
+
+def _load_weather_overview(data_root: Path) -> dict[str, Any]:
+    raw_path = data_root / "raw" / "weather.json"
+    if not raw_path.is_file():
+        return {"available": False, "waypoints": []}
+
+    try:
+        raw_data = json.loads(raw_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"available": False, "waypoints": []}
+
+    is_multi = isinstance(raw_data, list)
+    points = raw_data if is_multi else [raw_data]
+    waypoints_out: list[dict[str, Any]] = []
+    total_hours = 0
+
+    for index, point in enumerate(points):
+        if not isinstance(point, dict) or not isinstance(point.get("hourly"), dict):
+            continue
+        hourly = point["hourly"]
+        times = hourly.get("time", [])
+        if not times:
+            continue
+
+        total_hours += len(times)
+        current_idx = _next_forecast_index(times)
+        temps = hourly.get("temperature_2m", [])
+        rains = hourly.get("rain", [])
+        winds = hourly.get("wind_speed_10m", [])
+        humidities = hourly.get("relative_humidity_2m", [])
+
+        current_temp = float(temps[current_idx])
+        current_rain = float(rains[current_idx])
+        current_wind = float(winds[current_idx])
+        current_humidity = float(humidities[current_idx])
+
+        window_end = min(current_idx + 24, len(times))
+        next_24h = []
+        for idx in range(current_idx, window_end):
+            next_24h.append(
+                {
+                    "time": times[idx],
+                    "temp": float(temps[idx]),
+                    "rain": float(rains[idx]),
+                    "wind": float(winds[idx]),
+                }
+            )
+
+        max_rain_24h = max((entry["rain"] for entry in next_24h), default=current_rain)
+        max_wind_24h = max((entry["wind"] for entry in next_24h), default=current_wind)
+
+        if is_multi and index < len(CORRIDOR_WAYPOINTS):
+            meta = CORRIDOR_WAYPOINTS[index]
+            name = meta["name"]
+            lat = meta["latitude"]
+            lon = meta["longitude"]
+        else:
+            name = "Nairobi"
+            lat = float(point.get("latitude", -1.2864))
+            lon = float(point.get("longitude", 36.8172))
+
+        waypoints_out.append(
+            {
+                "name": name,
+                "latitude": lat,
+                "longitude": lon,
+                "current_time": times[current_idx],
+                "temperature_2m": round(current_temp, 1),
+                "rain_mm": round(current_rain, 2),
+                "wind_speed_10m": round(current_wind, 1),
+                "relative_humidity_2m": round(current_humidity, 1),
+                "transport_risk_level": _compute_weather_risk(max_rain_24h, max_wind_24h),
+                "next_24h_max_rain_mm": round(max_rain_24h, 2),
+                "next_24h_max_wind_kmh": round(max_wind_24h, 1),
+                "next_24h_series": next_24h,
+            }
+        )
+
+    mtime_iso = datetime.fromtimestamp(
+        raw_path.stat().st_mtime, tz=timezone.utc
+    ).isoformat()
+    return {
+        "available": len(waypoints_out) > 0,
+        "coverage_mode": "corridor_3_points" if len(waypoints_out) >= 3 else "single_point_legacy",
+        "updated_at": mtime_iso,
+        "total_hourly_records": total_hours,
+        "waypoints": waypoints_out,
+    }
+
+
+def _load_roads_overview(data_root: Path) -> dict[str, Any]:
+    parquet_path = data_root / "processed" / "osm_roads.parquet"
+    if not parquet_path.is_file():
+        return {"available": False}
+
+    stat = parquet_path.stat()
+    if (
+        _ROADS_CACHE["path"] == str(parquet_path)
+        and _ROADS_CACHE["mtime"] == stat.st_mtime
+        and _ROADS_CACHE["summary"] is not None
+    ):
+        return _ROADS_CACHE["summary"]
+
+    df = pd.read_parquet(parquet_path, columns=["highway", "length"])
+    segment_count = int(len(df))
+    total_length_km = round(float(df["length"].fillna(0).sum()) / 1000.0, 1)
+
+    primary_types = {"motorway", "trunk", "primary", "secondary"}
+    arterial_mask = df["highway"].astype(str).apply(
+        lambda val: any(part.strip() in primary_types for part in val.split(","))
+    )
+    arterial_km = round(float(df.loc[arterial_mask, "length"].fillna(0).sum()) / 1000.0, 1)
+
+    grouped = (
+        df.assign(highway_clean=df["highway"].fillna("other").astype(str))
+        .groupby("highway_clean", as_index=False)
+        .agg(count=("length", "size"), length_m=("length", "sum"))
+        .sort_values("count", ascending=False)
+        .head(6)
+    )
+    top_road_types = [
+        {
+            "highway": str(row["highway_clean"]),
+            "count": int(row["count"]),
+            "length_km": round(float(row["length_m"]) / 1000.0, 1),
+        }
+        for _, row in grouped.iterrows()
+    ]
+
+    summary = {
+        "available": True,
+        "coverage_area": "Nairobi, Kenya (couverture partielle du corridor)",
+        "updated_at": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+        "segment_count": segment_count,
+        "total_length_km": total_length_km,
+        "arterial_km": arterial_km,
+        "top_road_types": top_road_types,
+    }
+    _ROADS_CACHE["path"] = str(parquet_path)
+    _ROADS_CACHE["mtime"] = stat.st_mtime
+    _ROADS_CACHE["summary"] = summary
+    return summary
+
+
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "Data African Trade Intelligence"}
+    return {"status": "ok", "service": "Data African Economic Observatory"}
 
 
 @router.get("/v1/corridors")
@@ -61,6 +293,109 @@ def corridors() -> dict:
                 "status": "pilot",
             }
         ]
+    }
+
+
+@router.get("/v1/observatory/overview")
+def observatory_overview() -> dict[str, Any]:
+    """Return a strictly data-driven snapshot of every dataset currently in the repository."""
+    data_root = _get_data_root()
+    ports = _load_ports_overview(data_root)
+    weather = _load_weather_overview(data_root)
+    roads = _load_roads_overview(data_root)
+    storage = get_data_summary()
+
+    default_port = CORRIDOR_PORTS[0]
+    nodes = [
+        {
+            "id": default_port["port_id"],
+            "name": default_port["port_name"],
+            "role": "Port maritime (IMF PortWatch + Météo)",
+            "country": default_port["country"],
+            "locode": default_port["locode"],
+            "latitude": default_port["latitude"],
+            "longitude": default_port["longitude"],
+        },
+        {
+            "id": "nairobi",
+            "name": "Nairobi",
+            "role": "Hub intérieur (OSM + Météo)",
+            "country": "Kenya",
+            "locode": "KE NBO",
+            "latitude": -1.2864,
+            "longitude": 36.8172,
+        },
+        {
+            "id": "kampala",
+            "name": "Kampala",
+            "role": "Destination corridor (Météo)",
+            "country": "Ouganda",
+            "locode": "UG KLA",
+            "latitude": 0.3476,
+            "longitude": 32.5825,
+        },
+    ]
+
+    weather_names = ", ".join(wp["name"] for wp in weather["waypoints"]) or "Non collecté"
+    sources = [
+        {
+            "id": "imf-portwatch",
+            "name": "IMF PortWatch",
+            "category": "Activité portuaire & commerce maritime",
+            "status": "active" if ports["available"] else "missing",
+            "quality": ports.get("data_quality", "unavailable") if ports["available"] else "missing",
+            "coverage": f"{ports.get('port_name', 'Mombasa')} ({ports.get('locode', 'KE MBA')})"
+            if ports["available"]
+            else "Non collecté",
+            "record_count": len(ports.get("daily_activity", [])),
+            "record_unit": "jours observés",
+            "last_updated": ports.get("metrics", {}).get("date_end") if ports["available"] else None,
+            "license": ports.get("license", "IMF PortWatch Open Data"),
+        },
+        {
+            "id": "open-meteo",
+            "name": "Open-Meteo",
+            "category": "Météo & risques physiques",
+            "status": "active" if weather["available"] else "missing",
+            "quality": "forecast" if weather["available"] else "missing",
+            "coverage": weather_names,
+            "record_count": weather.get("total_hourly_records", 0),
+            "record_unit": "points horaires",
+            "last_updated": weather.get("updated_at") if weather["available"] else None,
+            "license": "Open-Meteo Open Data (CC BY 4.0)",
+        },
+        {
+            "id": "openstreetmap",
+            "name": "OpenStreetMap",
+            "category": "Infrastructure routière",
+            "status": "active" if roads["available"] else "missing",
+            "quality": "static_graph" if roads["available"] else "missing",
+            "coverage": roads.get("coverage_area", "Non collecté")
+            if roads["available"]
+            else "Non collecté",
+            "record_count": roads.get("segment_count", 0),
+            "record_unit": "segments routiers",
+            "last_updated": roads.get("updated_at") if roads["available"] else None,
+            "license": "OpenStreetMap Contributors (ODbL)",
+        },
+    ]
+
+    return {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "corridor": {
+            "id": "mombasa-kampala",
+            "name": "Corridor Mombasa → Nairobi → Kampala",
+            "countries": ["Kenya", "Ouganda"],
+            "nodes": nodes,
+        },
+        "sources": sources,
+        "ports": ports,
+        "weather": weather,
+        "roads": roads,
+        "storage": {
+            "observation_count": storage["observation_count"],
+            "observation_sources": storage["observation_sources"],
+        },
     }
 
 
@@ -131,7 +466,7 @@ def data_summary() -> dict:
 def collect_corridor_weather() -> dict:
     try:
         forecasts = fetch_weather()
-    except RequestException as exc:
+    except (RequestException, httpx.HTTPError) as exc:
         raise HTTPException(
             status_code=502,
             detail=f"Open-Meteo request failed: {exc}",
@@ -176,6 +511,12 @@ def collect_port_activity(days: int = 30) -> dict:
         ) from exc
 
     observation_id = save_ports_data(payload)
+    try:
+        save_processed_ports(transform_ports_data(payload), _get_data_root() / "processed")
+    except Exception:
+        # Raw snapshot and observation history are already persisted safely.
+        pass
+
     return {
         "observation_id": observation_id,
         "source": payload["source"],

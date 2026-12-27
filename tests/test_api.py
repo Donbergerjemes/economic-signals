@@ -35,7 +35,19 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Anticipez le coût de votre opération.", response.text)
+        self.assertIn("Observatoire Économique", response.text)
+        self.assertIn("/v1/observatory/overview", response.text)
+
+    def test_observatory_overview_returns_real_sources_and_metrics(self):
+        response = self.client.get("/v1/observatory/overview")
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["corridor"]["id"], "mombasa-kampala")
+        self.assertEqual(len(body["sources"]), 3)
+        self.assertIn("ports", body)
+        self.assertIn("weather", body)
+        self.assertIn("roads", body)
 
     def test_estimate_endpoint(self):
         response = self.client.post(
