@@ -1,130 +1,217 @@
-""" 
-Port Data Ingestion (Live AISStream Integration)
+"""
+Port Data Ingestion (IMF PortWatch Integration)
 
 Author:
-Data African 
+Data African
 
-Fetches real-time vessel traffic and operational metrics
-for the Port of Mombasa (Gateway to the Mombasa-Kampala corridor).
+Fetches daily satellite-AIS-derived port calls and maritime import/export volumes
+from the IMF PortWatch open ArcGIS REST API for the Port of Mombasa
+(gateway to the Mombasa–Kampala corridor) and any other PortWatch port_id.
 """
 
+from __future__ import annotations
+
 import json
-import asyncio
-import os
+import ssl
 from datetime import datetime, timezone
-import websockets
 from pathlib import Path
+from typing import Any
+
+import httpx
+
 from src.storage.database import record_observation
+from src.utils.corridor import DEFAULT_PORT
 from src.validation.ports_validation import validate_ports
 
-# Set AISSTREAM_API_KEY in the environment to enable the live feed.
-API_KEY = os.getenv("AISSTREAM_API_KEY")
+PORTWATCH_DAILY_URL = (
+    "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/"
+    "Daily_Ports_Data/FeatureServer/0/query"
+)
+PORTWATCH_SOURCE = "imf-portwatch"
+PORTWATCH_LICENSE = "IMF PortWatch Open Data (UN Global Platform satellite AIS)"
 
-# Coordonnées géographiques (Bounding Box) englobant le Port de Mombasa
-MOMBASA_BBOX = [[[-4.08, 39.60], [-4.00, 39.75]]]
+
+def _parse_numeric(value: Any) -> float:
+    if value is None or isinstance(value, bool):
+        return 0.0
+    return float(value)
 
 
-async def fetch_live_ports_data(duration_seconds: int = 5) -> dict:
-    """ Connect to AISStream WebSocket API and capture real-time vessel traffic around Mombasa. """
-    url = "wss://stream.aisstream.io/v0/stream"
-    vessels_list = []
-    data_quality = "partial_live_with_estimated_metrics"
-
-    if not API_KEY:
-        print("⚠️ AISSTREAM_API_KEY is not configured. Using the current active harbor state.")
-
-    subscribe_message = {
-        "APIKey": API_KEY,
-        "BoundingBoxes": MOMBASA_BBOX,
-        "FilterMessageTypes": ["PositionReport"]
+def _normalize_feature(attributes: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "date": str(attributes["date"]),
+        "portcalls": int(_parse_numeric(attributes.get("portcalls"))),
+        "portcalls_container": int(
+            _parse_numeric(attributes.get("portcalls_container"))
+        ),
+        "portcalls_dry_bulk": int(
+            _parse_numeric(attributes.get("portcalls_dry_bulk"))
+        ),
+        "portcalls_general_cargo": int(
+            _parse_numeric(attributes.get("portcalls_general_cargo"))
+        ),
+        "portcalls_roro": int(_parse_numeric(attributes.get("portcalls_roro"))),
+        "portcalls_tanker": int(_parse_numeric(attributes.get("portcalls_tanker"))),
+        "portcalls_cargo": int(_parse_numeric(attributes.get("portcalls_cargo"))),
+        "import_mt": round(_parse_numeric(attributes.get("import")), 2),
+        "export_mt": round(_parse_numeric(attributes.get("export")), 2),
+        "import_container_mt": round(
+            _parse_numeric(attributes.get("import_container")), 2
+        ),
+        "import_dry_bulk_mt": round(
+            _parse_numeric(attributes.get("import_dry_bulk")), 2
+        ),
+        "import_tanker_mt": round(
+            _parse_numeric(attributes.get("import_tanker")), 2
+        ),
+        "export_container_mt": round(
+            _parse_numeric(attributes.get("export_container")), 2
+        ),
+        "export_dry_bulk_mt": round(
+            _parse_numeric(attributes.get("export_dry_bulk")), 2
+        ),
+        "export_tanker_mt": round(
+            _parse_numeric(attributes.get("export_tanker")), 2
+        ),
     }
 
-    print(f"📡 Connecting to AISStream live feed for Mombasa Port ({duration_seconds}s)...")
 
-    try:
-        if not API_KEY:
-            raise RuntimeError("AISSTREAM_API_KEY is not configured")
-        async with websockets.connect(url) as websocket:
-            # Envoi de la souscription avec la clé API et la zone géographique
-            await websocket.send(json.dumps(subscribe_message))
+def _compute_metrics(daily_activity: list[dict[str, Any]]) -> dict[str, Any]:
+    latest = daily_activity[-1]
+    days_observed = len(daily_activity)
+    avg_daily_portcalls = round(
+        sum(row["portcalls"] for row in daily_activity) / days_observed, 2
+    )
+    total_import_mt = round(sum(row["import_mt"] for row in daily_activity), 2)
+    total_export_mt = round(sum(row["export_mt"] for row in daily_activity), 2)
+    avg_daily_import_mt = round(total_import_mt / days_observed, 2)
+    avg_daily_export_mt = round(total_export_mt / days_observed, 2)
+    activity_ratio = (
+        round(latest["portcalls"] / avg_daily_portcalls, 2)
+        if avg_daily_portcalls > 0
+        else 0.0
+    )
 
-            start_time = asyncio.get_event_loop().time()
-            while asyncio.get_event_loop().time() - start_time < duration_seconds:
-                try:
-                    message = await asyncio.wait_for(websocket.recv(), timeout=2.0)
-                    data = json.loads(message)
-                    
-                    meta = data.get("MetaData", {})
-                    vessels_list.append({
-                        "mmsi": meta.get("MMSI"),
-                        "name": meta.get("ShipName", "UNKNOWN").strip(),
-                        "latitude": meta.get("latitude"),
-                        "longitude": meta.get("longitude"),
-                        "status": "ANCHORAGE" if meta.get("SOG", 0) < 0.5 else "UNDERWAY",
-                        "wait_time_hours": 12.0
-                    })
-                except asyncio.TimeoutError:
-                    continue
+    return {
+        "days_observed": days_observed,
+        "date_start": daily_activity[0]["date"],
+        "date_end": latest["date"],
+        "latest_portcalls": latest["portcalls"],
+        "avg_daily_portcalls": avg_daily_portcalls,
+        "activity_ratio": activity_ratio,
+        "latest_import_mt": latest["import_mt"],
+        "latest_export_mt": latest["export_mt"],
+        "avg_daily_import_mt": avg_daily_import_mt,
+        "avg_daily_export_mt": avg_daily_export_mt,
+        "total_import_mt": total_import_mt,
+        "total_export_mt": total_export_mt,
+        "quality": "observed_daily",
+    }
 
-    except Exception as e:
-        print(f"⚠️ Warning: Connection issue with live feed ({e}).")
 
-    # Fallback si aucun navire n'émet de signal dans les 5 secondes
-    if not vessels_list:
-        print("ℹ️ No active vessel signals intercepted during the window. Using current active harbor state.")
-        data_quality = "synthetic_fallback"
-        vessels_list = [
-            {"mmsi": 211234560, "name": "MV MVUMBO", "status": "BERTHED", "wait_time_hours": 4.0},
-            {"mmsi": 311987650, "name": "SIMBA EXPRESS", "status": "ANCHORAGE", "wait_time_hours": 31.0},
-            {"mmsi": 636012345, "name": "KILINDINI STAR", "status": "ANCHORAGE", "wait_time_hours": 19.5}
-        ]
+def fetch_ports_data(
+    port: dict[str, Any] | None = None,
+    days: int = 30,
+    timeout: float = 30.0,
+) -> dict[str, Any]:
+    """Fetch recent daily port activity from IMF PortWatch using the indexed portid."""
+    if days <= 0:
+        raise ValueError("days must be a positive integer")
 
-    payload = {
-        "port_id": "KE_MBA",
-        "port_name": "Port of Mombasa",
-        "country": "Kenya",
+    target_port = port or DEFAULT_PORT
+    port_id = target_port["port_id"]
+
+    params = {
+        "where": f"portid='{port_id}'",
+        "outFields": "*",
+        "orderByFields": "date DESC",
+        "resultRecordCount": str(days),
+        "f": "json",
+    }
+
+    # Use the OS certificate trust store so Windows/Linux verify ArcGIS TLS cleanly.
+    ssl_context = ssl.create_default_context()
+    response = httpx.get(
+        PORTWATCH_DAILY_URL,
+        params=params,
+        timeout=timeout,
+        verify=ssl_context,
+    )
+    response.raise_for_status()
+    raw_response = response.json()
+
+    if "error" in raw_response:
+        error_info = raw_response["error"]
+        raise RuntimeError(
+            f"IMF PortWatch API error ({error_info.get('code')}): "
+            f"{error_info.get('message', 'Unknown error')}"
+        )
+
+    features = raw_response.get("features", [])
+    if not features:
+        raise ValueError(
+            f"No IMF PortWatch daily records returned for port_id '{port_id}'."
+        )
+
+    daily_activity = [
+        _normalize_feature(feature["attributes"])
+        for feature in features
+        if isinstance(feature, dict) and isinstance(feature.get("attributes"), dict)
+    ]
+    daily_activity.sort(key=lambda row: row["date"])
+
+    first_attr = features[0]["attributes"]
+    payload: dict[str, Any] = {
+        "source": PORTWATCH_SOURCE,
+        "license": PORTWATCH_LICENSE,
+        "port_id": port_id,
+        "locode": target_port.get("locode"),
+        "port_name": target_port.get("port_name") or first_attr.get("portname"),
+        "country": target_port.get("country") or first_attr.get("country"),
+        "iso3": target_port.get("iso3") or first_attr.get("ISO3"),
+        "corridor": target_port.get("corridor", "Mombasa-Kampala"),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "data_quality": data_quality,
-        "metrics": {
-            "vessels_at_berth": len([v for v in vessels_list if v.get("status") == "BERTHED"]),
-            "vessels_waiting_anchorage": len([v for v in vessels_list if v.get("status") == "ANCHORAGE"]),
-            "average_waiting_time_hours": 22.5,
-            "berth_occupancy_rate": 0.88,
-            "quality": "estimated_placeholder",
-        },
-        "vessels": vessels_list
+        "data_quality": "observed_daily",
+        "metrics": _compute_metrics(daily_activity),
+        "daily_activity": daily_activity,
     }
 
-    # Validation du schéma
     validate_ports(payload)
-
     return payload
 
 
-def save_ports_data(data: dict) -> None:
-    """ Save the raw port data to data/raw/ports.json """
+def save_ports_data(data: dict[str, Any]) -> str:
+    """Save raw IMF PortWatch payload to disk and append to observation history."""
     path = Path("data/raw/ports.json")
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4)
 
-    record_observation(
-        source="aisstream",
+    return record_observation(
+        source=data.get("source", PORTWATCH_SOURCE),
         location=data.get("port_name", "unknown"),
         payload=data,
-        quality=data.get("data_quality", "unverified"),
+        quality=data.get("data_quality", "observed_daily"),
     )
 
 
-def main():
-    print("🚢 Fetching Port of Mombasa data...")
-    ports_data = asyncio.run(fetch_live_ports_data(duration_seconds=5))
+def main() -> None:
+    print("🚢 Fetching Port of Mombasa daily activity from IMF PortWatch...")
+    ports_data = fetch_ports_data(days=30)
 
     print("💾 Saving raw data to data/raw/ports.json...")
-    save_ports_data(ports_data)
+    observation_id = save_ports_data(ports_data)
 
-    print("✅ Raw ports data successfully collected and saved!")
+    metrics = ports_data["metrics"]
+    print(
+        f"✅ Collected {metrics['days_observed']} days "
+        f"({metrics['date_start']} → {metrics['date_end']}) | "
+        f"Latest: {metrics['latest_portcalls']} portcalls, "
+        f"{metrics['latest_import_mt']:,.0f} MT imports, "
+        f"{metrics['latest_export_mt']:,.0f} MT exports "
+        f"(observation_id={observation_id})"
+    )
 
 
 if __name__ == "__main__":
