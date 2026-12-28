@@ -18,7 +18,8 @@ from fastapi.responses import Response
 from requests import RequestException
 
 from src.api.schemas import TradeEstimateRequestSchema, TradeOutcomeSchema
-from src.data_layer.loader import get_data_layer_summary
+from src.data_layer.loader import build_data_layer, get_data_layer_summary
+from src.data_layer.schema import connect_data_layer, initialize_schema
 from src.ingestion.marine import (
     build_live_marine_summary,
     fetch_marine_data,
@@ -27,6 +28,8 @@ from src.ingestion.marine import (
 )
 from src.ingestion.ports import fetch_ports_data, save_ports_data
 from src.ingestion.weather import fetch_weather, save_weather
+from src.ingestion.wfp_prices import fetch_wfp_prices, save_wfp_prices
+from src.ingestion.world_bank import fetch_world_bank_macro, save_world_bank_macro
 from src.intelligence.signals import build_intelligence_report
 from src.storage.database import (
     EstimateNotFoundError,
@@ -552,6 +555,65 @@ def data_layer_summary() -> dict:
     return get_data_layer_summary()
 
 
+@router.get("/v1/data-layer/economics")
+def data_layer_economics() -> dict:
+    """Return latest national macroeconomic indicators and regional market prices from DuckDB."""
+    con = connect_data_layer(read_only=False)
+    try:
+        initialize_schema(con)
+        macro_rows = con.execute(
+            """
+            SELECT iso3, entity_name, metric_name, value, unit, observed_at, native_frequency
+            FROM v_observations_enriched
+            WHERE source_id = 'world-bank'
+            QUALIFY ROW_NUMBER() OVER (PARTITION BY iso3, metric_name ORDER BY observed_at DESC) = 1
+            ORDER BY iso3, metric_name
+            """
+        ).fetchall()
+        price_rows = con.execute(
+            """
+            SELECT iso3, entity_name, product_id, product_name, metric_name, value, unit, currency, observed_at, data_quality
+            FROM v_observations_enriched
+            WHERE source_id = 'wfp-hdx'
+            QUALIFY ROW_NUMBER() OVER (PARTITION BY entity_id, product_id, metric_name ORDER BY observed_at DESC) = 1
+            ORDER BY observed_at DESC, iso3, entity_name
+            LIMIT 40
+            """
+        ).fetchall()
+    finally:
+        con.close()
+
+    return {
+        "macro_latest": [
+            {
+                "iso3": r[0],
+                "country": r[1],
+                "metric_name": r[2],
+                "value": r[3],
+                "unit": r[4],
+                "year": r[5],
+                "native_frequency": r[6],
+            }
+            for r in macro_rows
+        ],
+        "market_prices_latest": [
+            {
+                "iso3": r[0],
+                "market": r[1],
+                "product_id": r[2],
+                "product_name": r[3],
+                "metric_name": r[4],
+                "price": r[5],
+                "unit": r[6],
+                "currency": r[7],
+                "observed_at": r[8],
+                "data_quality": r[9],
+            }
+            for r in price_rows
+        ],
+    }
+
+
 @router.post("/v1/data/collect/weather")
 def collect_corridor_weather() -> dict:
     try:
@@ -637,6 +699,51 @@ def collect_marine_forecast(forecast_days: int = 3) -> dict:
         "port_name": payload["port_name"],
         "current_wave_height_m": summary.get("current_wave_height_m"),
         "berthing_status": summary.get("berthing_status"),
+    }
+
+
+@router.post("/v1/data/collect/macro")
+def collect_world_bank_macro() -> dict:
+    try:
+        payload = fetch_world_bank_macro()
+    except (ValueError, httpx.HTTPError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"World Bank API request failed: {exc}",
+        ) from exc
+
+    observation_id = save_world_bank_macro(payload)
+    layer_res = build_data_layer(export_parquet=True)
+    return {
+        "observation_id": observation_id,
+        "source": payload["source"],
+        "native_frequency": payload["native_frequency"],
+        "countries": payload["countries"],
+        "stats": payload["stats"],
+        "data_layer_loaded": layer_res["loaded_records"]["world_bank_macro"],
+    }
+
+
+@router.post("/v1/data/collect/prices")
+def collect_wfp_market_prices(min_date: str = "2022-01-01") -> dict:
+    try:
+        payload = fetch_wfp_prices(min_date=min_date)
+    except (ValueError, RuntimeError, httpx.HTTPError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"WFP/HDX request failed: {exc}",
+        ) from exc
+
+    observation_id = save_wfp_prices(payload)
+    layer_res = build_data_layer(export_parquet=True)
+    return {
+        "observation_id": observation_id,
+        "source": payload["source"],
+        "native_frequency": payload["native_frequency"],
+        "countries": payload["countries"],
+        "observations_count": len(payload["observations"]),
+        "country_metadata": payload["country_metadata"],
+        "data_layer_loaded": layer_res["loaded_records"]["wfp_market_prices"],
     }
 
 

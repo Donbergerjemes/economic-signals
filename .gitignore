@@ -165,6 +165,9 @@ data/storage/*.duckdb.wal
 data/processed/data_layer/
 data/models/
 data/raw/marine.json
+data/raw/world_bank_macro.json
+data/raw/wfp_prices.json
+data/raw/wfp_*.csv
 env/
 venv/
 ENV/

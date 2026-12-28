@@ -26,7 +26,11 @@ from src.data_layer.schema import (
     connect_data_layer,
     initialize_schema,
 )
-from src.data_layer.seed import seed_reference_data
+from src.data_layer.seed import (
+    seed_reference_data,
+    upsert_entity,
+    upsert_entity_link,
+)
 
 WAYPOINT_TO_ENTITY = {
     0: "city:KEMBA",
@@ -155,28 +159,30 @@ def upsert_observations(
         for rec in records
     ]
 
-    con.executemany(
-        """
-        INSERT OR REPLACE INTO fact_observations (
-            observation_key,
-            source_id,
-            entity_id,
-            product_id,
-            metric_name,
-            value,
-            unit,
-            currency,
-            native_frequency,
-            observed_at,
-            collected_at,
-            data_quality,
-            provenance_ref
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        rows,
+    columns = [
+        "observation_key",
+        "source_id",
+        "entity_id",
+        "product_id",
+        "metric_name",
+        "value",
+        "unit",
+        "currency",
+        "native_frequency",
+        "observed_at",
+        "collected_at",
+        "data_quality",
+        "provenance_ref",
+    ]
+    batch_df = pd.DataFrame(rows, columns=columns).drop_duplicates(
+        subset=["observation_key"], keep="last"
     )
-    return len(rows)
+    con.register("_obs_batch_df", batch_df)
+    try:
+        con.execute("INSERT OR REPLACE INTO fact_observations SELECT * FROM _obs_batch_df")
+    finally:
+        con.unregister("_obs_batch_df")
+    return int(len(batch_df))
 
 
 def load_ports_json(
@@ -406,6 +412,136 @@ def load_roads_summary(
     return upsert_observations(con, records)
 
 
+def load_world_bank_json(
+    con: duckdb.DuckDBPyConnection,
+    raw_path: Path,
+) -> int:
+    """Load annual World Bank national macro observations into `fact_observations`."""
+    if not raw_path.is_file():
+        return 0
+
+    payload = json.loads(raw_path.read_text(encoding="utf-8"))
+    observations = payload.get("observations", [])
+    if not observations:
+        return 0
+
+    collected_at = str(
+        payload.get("timestamp_utc") or datetime.now(timezone.utc).isoformat()
+    )
+    provenance_ref = str(raw_path.as_posix())
+    records: list[dict[str, Any]] = []
+
+    for obs in observations:
+        iso3 = str(obs["country_iso3"]).upper()
+        entity_id = f"country:{iso3}"
+        upsert_entity(
+            con,
+            {
+                "entity_id": entity_id,
+                "entity_type": "country",
+                "name": str(obs.get("country_name") or iso3),
+                "iso3": iso3,
+            },
+        )
+        records.append(
+            {
+                "source_id": "world-bank",
+                "entity_id": entity_id,
+                "product_id": None,
+                "metric_name": str(obs["metric_name"]),
+                "value": float(obs["value"]),
+                "unit": str(obs["unit"]),
+                "currency": obs.get("currency"),
+                "native_frequency": "annual",
+                "observed_at": str(obs["year"]),
+                "collected_at": collected_at,
+                "data_quality": "observed",
+                "provenance_ref": provenance_ref,
+            }
+        )
+
+    return upsert_observations(con, records)
+
+
+def load_wfp_prices_json(
+    con: duckdb.DuckDBPyConnection,
+    raw_path: Path,
+) -> int:
+    """Load monthly WFP/HDX market prices, registering real markets in `dim_entities`."""
+    if not raw_path.is_file():
+        return 0
+
+    payload = json.loads(raw_path.read_text(encoding="utf-8"))
+    observations = payload.get("observations", [])
+    if not observations:
+        return 0
+
+    collected_at = str(
+        payload.get("timestamp_utc") or datetime.now(timezone.utc).isoformat()
+    )
+    provenance_ref = str(raw_path.as_posix())
+    seen_markets: set[str] = set()
+    records: list[dict[str, Any]] = []
+
+    for obs in observations:
+        iso3 = str(obs["country_iso3"]).upper()
+        market_entity_id = str(obs["market_entity_id"])
+        country_entity_id = f"country:{iso3}"
+
+        if market_entity_id not in seen_markets:
+            upsert_entity(
+                con,
+                {
+                    "entity_id": market_entity_id,
+                    "entity_type": "market",
+                    "name": str(obs["market_name"]),
+                    "iso3": iso3,
+                    "external_id": obs.get("market_id"),
+                    "parent_entity_id": country_entity_id,
+                    "latitude": obs.get("latitude"),
+                    "longitude": obs.get("longitude"),
+                },
+            )
+            upsert_entity_link(
+                con,
+                {
+                    "from_entity_id": market_entity_id,
+                    "to_entity_id": country_entity_id,
+                    "relation_type": "located_in",
+                    "confidence": "verified",
+                    "notes": f"WFP market monitor location ({obs.get('admin1') or iso3}).",
+                },
+            )
+            seen_markets.add(market_entity_id)
+
+        pricetype_slug = str(obs.get("pricetype") or "retail").strip().lower().replace(" ", "_")
+        commodity_slug = (
+            str(obs["commodity"]).strip().lower().replace("(", "").replace(")", "").replace(" ", "_")
+        )
+        metric_name = f"market_price_{pricetype_slug}_{commodity_slug}"
+        flag = str(obs.get("priceflag") or "actual").lower()
+        quality = "observed" if "actual" in flag else "estimated"
+
+        records.append(
+            {
+                "source_id": "wfp-hdx",
+                "entity_id": market_entity_id,
+                "product_id": str(obs["product_id"]),
+                "metric_name": metric_name,
+                "value": float(obs["price"]),
+                "unit": str(obs["unit"]),
+                "currency": str(obs["currency"]),
+                "native_frequency": "monthly",
+                "observed_at": str(obs["date"]),
+                "collected_at": collected_at,
+                "data_quality": quality,
+                "provenance_ref": provenance_ref,
+            }
+        )
+
+    return upsert_observations(con, records)
+
+
 def export_layer_parquet(
     con: duckdb.DuckDBPyConnection,
     output_dir: Path,
@@ -503,6 +639,8 @@ def build_data_layer(
             "weather": load_weather_json(con, root / "raw" / "weather.json"),
             "marine": load_marine_json(con, root / "raw" / "marine.json"),
             "roads": load_roads_summary(con, root / "processed" / "osm_roads.parquet"),
+            "world_bank_macro": load_world_bank_json(con, root / "raw" / "world_bank_macro.json"),
+            "wfp_market_prices": load_wfp_prices_json(con, root / "raw" / "wfp_prices.json"),
         }
         parquet_files = (
             export_layer_parquet(con, root / "processed" / "data_layer")
