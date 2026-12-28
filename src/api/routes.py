@@ -30,6 +30,7 @@ from src.ingestion.ports import fetch_ports_data, save_ports_data
 from src.ingestion.weather import fetch_weather, save_weather
 from src.ingestion.wfp_prices import fetch_wfp_prices, save_wfp_prices
 from src.ingestion.world_bank import fetch_world_bank_macro, save_world_bank_macro
+from src.intelligence.cross_domain import build_cross_domain_intelligence
 from src.intelligence.signals import build_intelligence_report
 from src.storage.database import (
     EstimateNotFoundError,
@@ -553,6 +554,12 @@ def data_summary() -> dict:
 def data_layer_summary() -> dict:
     """Inspect entity, source, and multi-frequency observation coverage in DuckDB."""
     return get_data_layer_summary()
+
+
+@router.get("/v1/intelligence/cross-domain")
+def cross_domain_intelligence() -> dict:
+    """Return cross-domain East African macro, WFP market prices, and epistemic findings from DuckDB."""
+    return build_cross_domain_intelligence()
 
 
 @router.get("/v1/data-layer/economics")

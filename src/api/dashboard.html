@@ -446,6 +446,7 @@
       <button class="tab-btn" data-tab="quality" type="button">2. Nettoyage &amp; Qualité</button>
       <button class="tab-btn" data-tab="marine" type="button">3. Mer, Ports &amp; Opérations</button>
       <button class="tab-btn" data-tab="investment" type="button">4. Analyses &amp; Hypothèses</button>
+      <button class="tab-btn" data-tab="economics" type="button">5. Marchés &amp; Économie Africaine</button>
     </nav>
 
     <!-- TAB 1: OVERVIEW -->
@@ -716,6 +717,98 @@
       <div class="honesty-note">
         <strong>Prochaine étape d'enrichissement investissement :</strong> ajouter les autres grands ports régionaux (Dar es Salaam, Djibouti, Durban sur 12–24 mois), les prix réels de marchés (WFP/HDX) et les indicateurs macro (Banque Mondiale : PIB, inflation, devises) pour croiser ces flux physiques avec les prix et la croissance économique pays par pays.
       </div>
+    </div>
+
+    <!-- TAB 5: AFRICAN MARKETS & CROSS-DOMAIN ECONOMY -->
+    <div class="tab-panel" id="tab-economics">
+      <section class="kpi-grid" id="econ-kpis"></section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Intelligence économique croisée · Statut épistémique strict</div>
+            <div class="card-title">Analyses croisées : Marchés WFP × Change/Macro Banque Mondiale × Port Mombasa</div>
+            <div class="card-sub">Chaque résultat sépare observation directe, relation statistique, estimation modèle et hypothèse à valider</div>
+          </div>
+          <span class="badge badge-green" id="econ-coverage-badge">—</span>
+        </div>
+        <div class="signal-grid" id="cross-domain-findings"></div>
+      </section>
+
+      <section class="grid-12">
+        <article class="card col-7">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">WFP / HDX · Prix mensuels observés au détail (KG)</div>
+              <div class="card-title">Évolution comparée des prix en Afrique de l'Est (USD/kg estimé)</div>
+              <div class="card-sub">Médiane mensuelle Kenya (vert) vs Ouganda (cyan) · conversion via change annuel Banque Mondiale</div>
+            </div>
+            <select id="commodity-select" class="btn" aria-label="Choisir un produit">
+              <option value="commodity:maize">Maïs (KG)</option>
+              <option value="commodity:beans">Haricots (KG)</option>
+              <option value="commodity:rice">Riz (KG)</option>
+              <option value="commodity:wheat">Blé (KG)</option>
+            </select>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title-row">
+              <span class="chart-title" id="price-chart-title">Maïs — Médiane mensuelle observée (USD/kg)</span>
+              <span class="chart-note">Survolez les points pour voir les prix en devise locale (KES / UGX)</span>
+            </div>
+            <svg class="chart-svg" id="wfp-price-chart" viewBox="0 0 640 220" style="height:220px;"></svg>
+          </div>
+        </article>
+
+        <article class="card col-5">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Banque Mondiale WDI · Fréquence annuelle préservée</div>
+              <div class="card-title">Comparatif macro Afrique de l'Est</div>
+              <div class="card-sub">Dernière année publiée (KEN · UGA · TZA · CC BY 4.0)</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Pays</th>
+                  <th>PIB (Md $)</th>
+                  <th>Croiss.</th>
+                  <th>Infl.</th>
+                  <th>Imp. / Exp. (% PIB)</th>
+                  <th>Change / $</th>
+                </tr>
+              </thead>
+              <tbody id="macro-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Marchés physiques réels · Unités &amp; devises d'origine conservées</div>
+            <div class="card-title">Derniers relevés observés sur les marchés (Kenya &amp; Ouganda)</div>
+            <div class="card-sub">Échantillon des relevés les plus récents dans `data_african.duckdb`</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Pays</th>
+                <th>Marché</th>
+                <th>Produit</th>
+                <th>Prix observé</th>
+                <th>Unité</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="markets-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
     <footer class="footer">
@@ -1336,6 +1429,166 @@
       }).join("");
     }
 
+    let crossDomainData = null;
+
+    function renderWfpPriceChart(productId) {
+      if (!crossDomainData) return;
+      const byCountry = (crossDomainData.monthly_price_series || {})[productId] || {};
+      const ken = byCountry.KEN || [];
+      const uga = byCountry.UGA || [];
+      const allMonths = Array.from(new Set([...ken.map(r => r.month), ...uga.map(r => r.month)])).sort();
+      const svg = document.getElementById("wfp-price-chart");
+      if (!allMonths.length) {
+        svg.innerHTML = `<text x="320" y="110" text-anchor="middle" fill="#64748b" font-size="13">Aucune série mensuelle au KG disponible pour ce produit.</text>`;
+        return;
+      }
+
+      const labelMap = {
+        "commodity:maize": "Maïs",
+        "commodity:beans": "Haricots",
+        "commodity:rice": "Riz",
+        "commodity:wheat": "Blé",
+      };
+      document.getElementById("price-chart-title").textContent =
+        `${labelMap[productId] || productId} — Médiane mensuelle observée (USD/kg estimé · ${allMonths[0]} → ${allMonths[allMonths.length - 1]})`;
+
+      const W = 640, H = 220, padL = 44, padR = 14, padT = 16, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allVals = [...ken, ...uga].map(r => r.usd_per_kg_est || 0).filter(v => v > 0);
+      const maxVal = Math.max(...allVals, 1) * 1.15;
+      const monthIdx = Object.fromEntries(allMonths.map((m, i) => [m, i]));
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxVal / 4) * i;
+        const y = padT + plotH - (val / maxVal) * plotH;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.1)"/>`;
+        grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">$${val.toFixed(2)}</text>`;
+      }
+
+      const drawSeries = (rows, color, code) => {
+        const pts = [];
+        let dots = "";
+        rows.forEach((r, idx) => {
+          if (!r.usd_per_kg_est) return;
+          const x = padL + (monthIdx[r.month] / Math.max(1, allMonths.length - 1)) * plotW;
+          const y = padT + plotH - (r.usd_per_kg_est / maxVal) * plotH;
+          pts.push(`${x},${y}`);
+          dots += `<circle class="wfp-pt" data-c="${code}" data-i="${idx}" cx="${x}" cy="${y}" r="3.2" fill="${color}" style="cursor:pointer;"/>`;
+        });
+        return `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2.2"/>${dots}`;
+      };
+
+      let xLabels = "";
+      [0, Math.floor(allMonths.length / 2), allMonths.length - 1].forEach(i => {
+        const x = padL + (i / Math.max(1, allMonths.length - 1)) * plotW;
+        xLabels += `<text x="${x}" y="${H - 7}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${allMonths[i]}</text>`;
+      });
+
+      svg.innerHTML = `${grid}${xLabels}${drawSeries(ken, "#10b981", "KEN")}${drawSeries(uga, "#38bdf8", "UGA")}`;
+      svg.querySelectorAll(".wfp-pt").forEach(pt => {
+        pt.addEventListener("mousemove", e => {
+          const code = pt.dataset.c;
+          const r = (code === "KEN" ? ken : uga)[Number(pt.dataset.i)];
+          showTooltip(e, `
+            <strong>${code} · ${r.month}</strong>
+            <div>Médiane locale : <span>${r.median_lcu_per_kg} ${r.currency}/kg</span></div>
+            <div>Équiv. USD (WB FX) : <span>$${r.usd_per_kg_est}/kg</span></div>
+            <div>Fourchette : <span>${r.min_lcu_per_kg}–${r.max_lcu_per_kg} ${r.currency}</span></div>
+            <div>Marchés : <span>${r.market_count}</span></div>
+          `);
+        });
+        pt.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderEconomics(econ) {
+      crossDomainData = econ;
+      if (!econ || !econ.available) return;
+      const cov = econ.coverage;
+      document.getElementById("econ-coverage-badge").textContent =
+        `${fmtInt.format(cov.wfp_total_observations)} prix WFP · ${cov.wfp_market_count} marchés`;
+
+      const macroList = econ.macro_countries || [];
+      const ken = macroList.find(c => c.iso3 === "KEN");
+      const uga = macroList.find(c => c.iso3 === "UGA");
+      document.getElementById("econ-kpis").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label"><span>Marchés africains suivis</span><span class="badge badge-green">WFP réel</span></div>
+          <div class="kpi-value" style="color:#6ee7b7;">${fmtInt.format(cov.wfp_market_count)}</div>
+          <div class="kpi-foot">${fmtInt.format(cov.wfp_total_observations)} relevés mensuels (${String(cov.wfp_date_min || "").slice(0, 7)} → ${String(cov.wfp_date_max || "").slice(0, 7)})</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Kenya · Croissance &amp; Infl.</span><span class="badge badge-cyan">${ken ? ken.metrics.gdp_growth_annual_pct?.year : "—"}</span></div>
+          <div class="kpi-value">${ken ? "+" + ken.metrics.gdp_growth_annual_pct?.value + " %" : "—"}</div>
+          <div class="kpi-foot">Inflation ${ken ? ken.metrics.inflation_cpi_annual_pct?.value + " %" : "—"} · Change ${ken ? ken.metrics.official_exchange_rate_lcu_per_usd?.value + " KES/$" : "—"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Ouganda · Croissance &amp; Infl.</span><span class="badge badge-cyan">${uga ? uga.metrics.gdp_growth_annual_pct?.year : "—"}</span></div>
+          <div class="kpi-value">${uga ? "+" + uga.metrics.gdp_growth_annual_pct?.value + " %" : "—"}</div>
+          <div class="kpi-foot">Inflation ${uga ? uga.metrics.inflation_cpi_annual_pct?.value + " %" : "—"} · Change ${uga ? fmtInt.format(uga.metrics.official_exchange_rate_lcu_per_usd?.value) + " UGX/$" : "—"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Signaux croisés actifs</span><span class="badge badge-indigo">DuckDB SQL</span></div>
+          <div class="kpi-value">${(econ.findings || []).length}</div>
+          <div class="kpi-foot">Pays macro : ${(cov.macro_countries || []).join(", ")}</div>
+        </div>
+      `;
+
+      document.getElementById("cross-domain-findings").innerHTML = (econ.findings || []).map(f => {
+        const metricsHtml = Object.entries(f.metrics || {}).map(
+          ([k, v]) => `<div class="sig-metric"><span>${k}</span><strong>${v}</strong></div>`
+        ).join("");
+        return `
+          <div class="signal-card">
+            <div class="signal-top">
+              <div>
+                <div class="signal-cat">${f.category}</div>
+                <div class="signal-title">${f.title}</div>
+              </div>
+              ${epistemicBadge(f)}
+            </div>
+            <div class="signal-body">${f.summary}</div>
+            <div class="honesty-note">${f.methodology_note}</div>
+            <div style="font-size:11px;color:var(--text-dim);">Sources : ${(f.sources || []).join(" + ")}</div>
+            <div class="signal-metrics">${metricsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("macro-tbody").innerHTML = macroList.map(c => {
+        const m = c.metrics || {};
+        const gdpBn = m.gdp_current_usd ? (m.gdp_current_usd.value / 1e9).toFixed(1) : "—";
+        return `
+          <tr>
+            <td><strong>${c.country}</strong> <span class="mono" style="color:var(--text-dim);">${c.iso3}</span></td>
+            <td class="mono">${gdpBn}</td>
+            <td class="mono" style="color:#6ee7b7;">+${m.gdp_growth_annual_pct?.value ?? "—"} %</td>
+            <td class="mono">${m.inflation_cpi_annual_pct?.value ?? "—"} %</td>
+            <td class="mono">${m.imports_pct_gdp?.value ?? "—"} % / ${m.exports_pct_gdp?.value ?? "—"} %</td>
+            <td class="mono">${m.official_exchange_rate_lcu_per_usd ? fmtDec.format(m.official_exchange_rate_lcu_per_usd.value) : "—"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("markets-tbody").innerHTML = (econ.latest_market_snapshots || []).slice(0, 18).map(r => `
+        <tr>
+          <td class="mono">${r.iso3}</td>
+          <td><strong>${r.market}</strong></td>
+          <td>${r.product_name}</td>
+          <td class="mono" style="color:#6ee7b7;">${fmtDec.format(r.price)} ${r.currency}</td>
+          <td class="mono">${r.unit}</td>
+          <td class="mono">${r.observed_at}</td>
+        </tr>
+      `).join("");
+
+      renderWfpPriceChart(document.getElementById("commodity-select").value);
+    }
+
+    document.getElementById("commodity-select").addEventListener("change", e =>
+      renderWfpPriceChart(e.target.value)
+    );
+
     async function loadOverview() {
       try {
         const res = await fetch("/v1/observatory/overview");
@@ -1364,6 +1617,12 @@
         if (opSignals[0]) highlights.push(renderSignalCard(opSignals[0], false));
         if (invSignals[0]) highlights.push(renderSignalCard(invSignals[0], true));
         document.getElementById("overview-highlights").innerHTML = highlights.join("");
+
+        // Load cross-domain African Markets & Macro intelligence from DuckDB
+        const econRes = await fetch("/v1/intelligence/cross-domain");
+        if (econRes.ok) {
+          renderEconomics(await econRes.json());
+        }
       } catch (err) {
         setBanner(`Erreur chargement observatoire : ${err.message}`, "error");
       }
