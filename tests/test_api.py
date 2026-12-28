@@ -31,6 +31,24 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "ok")
 
+    def test_data_layer_summary_endpoint(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            prev = os.environ.get("DATA_AFRICAN_DUCKDB_PATH")
+            os.environ["DATA_AFRICAN_DUCKDB_PATH"] = f"{tmpdir}/data_african.duckdb"
+            try:
+                response = self.client.get("/v1/data-layer/summary")
+            finally:
+                if prev is None:
+                    os.environ.pop("DATA_AFRICAN_DUCKDB_PATH", None)
+                else:
+                    os.environ["DATA_AFRICAN_DUCKDB_PATH"] = prev
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertIn("tables", body)
+        self.assertIn("fact_observations", body["tables"])
+        self.assertIn("coverage", body)
+
     def test_dashboard_is_served_at_root(self):
         response = self.client.get("/")
 
