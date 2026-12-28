@@ -64,6 +64,24 @@ CANONICAL_SOURCES: tuple[dict[str, Any], ...] = (
         "redistribution_notes": "Open Database License; attribution and share-alike obligations apply to derivative databases.",
         "base_url": "https://www.openstreetmap.org/",
     },
+    {
+        "source_id": "world-bank",
+        "name": "World Bank World Development Indicators",
+        "provider": "The World Bank Group",
+        "native_frequency": "annual",
+        "license": "CC BY 4.0",
+        "redistribution_notes": "Open national macroeconomic indicators; attribution required; preserve annual frequency.",
+        "base_url": "https://api.worldbank.org/v2/",
+    },
+    {
+        "source_id": "wfp-hdx",
+        "name": "WFP Global Food & Market Prices",
+        "provider": "UN World Food Programme via OCHA HDX",
+        "native_frequency": "monthly",
+        "license": "CC BY 4.0",
+        "redistribution_notes": "Open monthly market monitoring prices; preserve original currency, unit, and market location.",
+        "base_url": "https://data.humdata.org/",
+    },
 )
 
 CANONICAL_ENTITIES: tuple[dict[str, Any], ...] = (
@@ -241,6 +259,55 @@ CANONICAL_PRODUCTS: tuple[dict[str, Any], ...] = (
         "category": "cargo",
         "hs_code": None,
         "standard_unit": "count",
+    },
+    {
+        "product_id": "commodity:maize",
+        "name": "Maize (Grain / Flour)",
+        "category": "grain",
+        "hs_code": "1005",
+        "standard_unit": "KG",
+    },
+    {
+        "product_id": "commodity:rice",
+        "name": "Rice",
+        "category": "grain",
+        "hs_code": "1006",
+        "standard_unit": "KG",
+    },
+    {
+        "product_id": "commodity:wheat",
+        "name": "Wheat / Wheat Flour",
+        "category": "grain",
+        "hs_code": "1001",
+        "standard_unit": "KG",
+    },
+    {
+        "product_id": "commodity:beans",
+        "name": "Beans",
+        "category": "legume",
+        "hs_code": "0713",
+        "standard_unit": "KG",
+    },
+    {
+        "product_id": "commodity:oil",
+        "name": "Vegetable / Cooking Oil",
+        "category": "food_staple",
+        "hs_code": "1511",
+        "standard_unit": "L",
+    },
+    {
+        "product_id": "commodity:fuel_diesel",
+        "name": "Diesel Fuel",
+        "category": "fuel",
+        "hs_code": "2710",
+        "standard_unit": "L",
+    },
+    {
+        "product_id": "commodity:fuel_petrol",
+        "name": "Petrol / Gasoline",
+        "category": "fuel",
+        "hs_code": "2710",
+        "standard_unit": "L",
     },
 )
 
