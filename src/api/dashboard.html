@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data African — Observatoire Économique</title>
+  <title>Data African — Observatoire & Intelligence Économique</title>
   <style>
     :root {
       --bg: #070b14;
@@ -24,6 +24,7 @@
       --rose: #f43f5e;
       --rose-soft: rgba(244, 63, 94, 0.15);
       --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.14);
       --radius: 14px;
       --radius-sm: 9px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -34,8 +35,8 @@
 
     body {
       background:
-        radial-gradient(1200px 500px at 15% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
-        radial-gradient(900px 450px at 88% 0%, rgba(56, 189, 248, 0.07), transparent 55%),
+        radial-gradient(1200px 520px at 14% -8%, rgba(16, 185, 129, 0.09), transparent 60%),
+        radial-gradient(900px 460px at 88% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
         var(--bg);
       color: var(--text);
       font-family: var(--sans);
@@ -47,460 +48,358 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       backdrop-filter: blur(14px);
-      background: rgba(7, 11, 20, 0.86);
+      background: rgba(7, 11, 20, 0.88);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 34px; height: 34px; border-radius: 9px;
       background: linear-gradient(135deg, #10b981, #06b6d4);
-      color: #04131c;
-      font-weight: 800;
-      font-size: 13px;
-      display: grid;
-      place-items: center;
-      letter-spacing: 0.04em;
+      color: #04131c; font-weight: 800; font-size: 13px;
+      display: grid; place-items: center; letter-spacing: 0.04em;
     }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
       border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-muted);
+      background: var(--bg-elevated); color: var(--text-muted);
     }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      background: var(--bg-card); color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn:hover:not(:disabled) {
-      background: var(--bg-card-soft);
-      border-color: rgba(16, 185, 129, 0.5);
-    }
-    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:hover:not(:disabled) { background: var(--bg-card-soft); border-color: rgba(16, 185, 129, 0.5); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: rgba(16, 185, 129, 0.16);
       border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
     }
-    .btn-primary:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.25);
-    }
 
-    /* Main container */
+    /* Container */
     .container {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 28px 24px 56px;
+      padding: 24px 24px 56px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 20px;
     }
 
     .hero {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 20px;
+      gap: 18px;
       flex-wrap: wrap;
-      padding-bottom: 4px;
     }
     .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 5px;
     }
-    .hero h1 {
-      font-size: clamp(24px, 3vw, 32px);
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-    .hero p {
-      margin-top: 8px;
-      color: var(--text-muted);
-      font-size: 14px;
-      max-width: 720px;
-    }
-    .hero-meta {
-      text-align: right;
-      font-size: 12px;
-      color: var(--text-dim);
-      font-family: var(--mono);
-    }
+    .hero h1 { font-size: clamp(23px, 2.8vw, 31px); font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero p { margin-top: 6px; color: var(--text-muted); font-size: 13.5px; max-width: 760px; }
+    .hero-meta { text-align: right; font-size: 11.5px; color: var(--text-dim); font-family: var(--mono); }
 
-    /* Status toast */
-    .status-banner {
-      display: none;
-      padding: 11px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 500;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .status-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(148, 163, 184, 0.08); }
+    .tab-btn.active {
+      background: var(--bg-card-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    .status-banner {
+      display: none; padding: 11px 16px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500; border: 1px solid var(--border-strong); background: var(--bg-card);
+    }
+    .status-banner.show { display: flex; align-items: center; justify-content: space-between; }
     .status-banner.ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
     .status-banner.error { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.12); color: #fecdd3; }
 
     /* Grids & Cards */
-    .grid-12 {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 18px;
-    }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
     .col-12 { grid-column: span 12; }
-    .col-8 { grid-column: span 8; }
     .col-7 { grid-column: span 7; }
     .col-6 { grid-column: span 6; }
     .col-5 { grid-column: span 5; }
     .col-4 { grid-column: span 4; }
-    .col-3 { grid-column: span 3; }
-
     @media (max-width: 1024px) {
-      .col-8, .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
-      .col-3 { grid-column: span 6; }
-    }
-    @media (max-width: 640px) {
-      .col-3 { grid-column: span 12; }
-      .hero-meta { text-align: left; }
+      .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
     }
 
     .card {
-      background: linear-gradient(180deg, rgba(22, 33, 56, 0.55), rgba(17, 26, 46, 0.92));
+      background: linear-gradient(180deg, rgba(22, 33, 56, 0.55), rgba(17, 26, 46, 0.94));
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .card-kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .card-sub {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .card-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+    .card-title { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .card-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
     /* Badges */
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; white-space: nowrap;
     }
     .badge-green { background: var(--accent-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
     .badge-cyan { background: var(--cyan-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
     .badge-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-rose { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-indigo { background: var(--indigo-soft); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35); }
     .badge-slate { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid var(--border-strong); }
 
-    /* KPI tiles */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 540px) { .kpi-grid { grid-template-columns: 1fr; } }
 
     .kpi {
-      background: rgba(7, 11, 20, 0.55);
+      background: rgba(7, 11, 20, 0.56);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 15px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: flex; flex-direction: column; gap: 5px;
     }
-    .kpi-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+    .kpi-value { font-size: 24px; font-weight: 750; font-family: var(--mono); letter-spacing: -0.02em; }
+    .kpi-foot { font-size: 11.5px; color: var(--text-dim); }
+
+    /* Pipeline strip */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 750;
-      font-family: var(--mono);
-      letter-spacing: -0.02em;
+    @media (max-width: 860px) { .pipeline-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pipe-step {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      position: relative;
     }
-    .kpi-foot {
-      font-size: 12px;
-      color: var(--text-dim);
+    .pipe-num { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 700; }
+    .pipe-name { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .pipe-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Sea simulation canvas */
+    .sea-stage {
+      position: relative;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: linear-gradient(180deg, #0a192f 0%, #071e3d 48%, #042f4b 100%);
+      overflow: hidden;
+      height: 215px;
     }
+    .sea-canvas { width: 100%; height: 100%; display: block; }
+    .sea-overlay {
+      position: absolute;
+      top: 12px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      pointer-events: none;
+    }
+    .sea-readout {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 12px;
+      backdrop-filter: blur(6px);
+    }
+    .sea-readout strong { font-family: var(--mono); font-size: 20px; color: #7dd3fc; display: block; }
+    .sea-readout span { font-size: 11px; color: var(--text-muted); }
 
     /* Map */
     .map-shell {
       position: relative;
-      background: radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.12), rgba(7, 11, 20, 0.92));
+      background: radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.13), rgba(7, 11, 20, 0.94));
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
-      min-height: 290px;
     }
-    .map-svg {
-      width: 100%;
-      height: 295px;
-      display: block;
-    }
-    .map-legend {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      padding-top: 2px;
-    }
+    .map-svg { width: 100%; height: 300px; display: block; }
+    .map-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
 
-    /* Source list */
-    .source-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    /* Lists & Tables */
+    .source-list { display: flex; flex-direction: column; gap: 10px; }
     .source-row {
-      background: rgba(7, 11, 20, 0.5);
+      background: rgba(7, 11, 20, 0.5); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .source-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .source-name { font-size: 13.5px; font-weight: 700; }
+    .source-meta { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .source-license { font-size: 11px; color: var(--text-dim); }
+
+    /* Audit table */
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .audit-table th, .audit-table td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .audit-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+    .mono { font-family: var(--mono); }
+
+    /* Signal cards */
+    .signal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) { .signal-grid { grid-template-columns: 1fr; } }
+
+    .signal-card {
+      background: rgba(7, 11, 20, 0.6);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 11px;
     }
-    .source-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+    .signal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .signal-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); }
+    .signal-title { font-size: 15px; font-weight: 700; margin-top: 2px; line-height: 1.3; }
+    .signal-body { font-size: 13px; color: var(--text-muted); }
+    .signal-rec {
+      padding: 9px 12px;
+      border-radius: 7px;
+      background: rgba(16, 185, 129, 0.09);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+      color: #d1fae5;
     }
-    .source-name { font-size: 13.5px; font-weight: 700; }
-    .source-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .signal-opps {
+      padding-left: 18px;
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 12.5px; color: #cbd5e1;
     }
-    .source-license {
-      font-size: 11px;
-      color: var(--text-dim);
+    .signal-metrics {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      padding-top: 6px; border-top: 1px solid var(--border);
     }
+    .sig-metric {
+      background: rgba(148, 163, 184, 0.08);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+    .sig-metric span { color: var(--text-dim); margin-right: 5px; }
+    .sig-metric strong { font-family: var(--mono); color: var(--text); }
 
     /* Charts */
     .chart-box {
       position: relative;
-      background: rgba(7, 11, 20, 0.5);
+      background: rgba(7, 11, 20, 0.52);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 14px 14px 10px;
     }
-    .chart-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
+    .chart-title-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
     .chart-title { font-size: 13px; font-weight: 700; }
     .chart-note { font-size: 11.5px; color: var(--text-dim); }
-    .chart-svg { width: 100%; height: 215px; display: block; overflow: visible; }
+    .chart-svg { width: 100%; height: 210px; display: block; overflow: visible; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 10px; }
+    .bar-item { display: flex; flex-direction: column; gap: 5px; }
+    .bar-item-top { display: flex; justify-content: space-between; font-size: 12.5px; gap: 8px; }
+    .bar-item-top span:last-child { font-family: var(--mono); color: var(--text-muted); }
+    .bar-track { height: 7px; background: rgba(148, 163, 184, 0.12); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #38bdf8); }
+
+    .weather-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 820px) { .weather-grid { grid-template-columns: 1fr; } }
+    .wp-card {
+      background: rgba(7, 11, 20, 0.55); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .wp-top { display: flex; justify-content: space-between; align-items: center; }
+    .wp-name { font-size: 14px; font-weight: 700; }
+    .wp-temp { font-size: 25px; font-weight: 750; font-family: var(--mono); }
+    .wp-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; color: var(--text-muted); }
+    .wp-stats strong { display: block; color: var(--text); font-family: var(--mono); font-size: 13px; }
+
+    .honesty-note {
+      padding: 10px 13px; border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 12px; color: #bae6fd;
+    }
 
     .tooltip {
-      position: fixed;
-      pointer-events: none;
-      z-index: 100;
-      background: rgba(7, 11, 20, 0.96);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 12px;
-      color: var(--text);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      display: none;
-      min-width: 175px;
+      position: fixed; pointer-events: none; z-index: 100;
+      background: rgba(7, 11, 20, 0.96); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 9px 11px; font-size: 12px; color: var(--text);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); display: none; min-width: 185px;
     }
     .tooltip strong { display: block; margin-bottom: 4px; font-family: var(--mono); color: #6ee7b7; }
     .tooltip div { display: flex; justify-content: space-between; gap: 12px; color: var(--text-muted); }
     .tooltip span { color: var(--text); font-family: var(--mono); font-weight: 600; }
 
-    /* Horizontal bars (vessel mix & road types) */
-    .bar-list { display: flex; flex-direction: column; gap: 10px; }
-    .bar-item { display: flex; flex-direction: column; gap: 5px; }
-    .bar-item-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      gap: 8px;
-    }
-    .bar-item-top span:last-child { font-family: var(--mono); color: var(--text-muted); }
-    .bar-track {
-      height: 7px;
-      background: rgba(148, 163, 184, 0.12);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
-    }
-
-    /* Weather waypoint cards */
-    .weather-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 820px) { .weather-grid { grid-template-columns: 1fr; } }
-
-    .wp-card {
-      background: rgba(7, 11, 20, 0.55);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .wp-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .wp-name { font-size: 14px; font-weight: 700; }
-    .wp-temp {
-      font-size: 26px;
-      font-weight: 750;
-      font-family: var(--mono);
-    }
-    .wp-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .wp-stats strong {
-      display: block;
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 13px;
-    }
-
-    .honesty-note {
-      padding: 10px 13px;
-      border-radius: var(--radius-sm);
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      font-size: 12px;
-      color: #bae6fd;
-    }
-
     .footer {
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--text-dim);
+      border-top: 1px solid var(--border); padding-top: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim);
     }
     .footer a { color: var(--cyan); text-decoration: none; }
     .footer a:hover { text-decoration: underline; }
@@ -513,14 +412,15 @@
         <div class="brand-mark">DA</div>
         <div>
           <div class="brand-title">DATA AFRICAN</div>
-          <div class="brand-sub">Observatoire Économique · Couche Données v1</div>
+          <div class="brand-sub">Observatoire Économique · Prototype Analytique V2</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <span class="pill" id="coverage-pill"><span class="dot"></span>Chargement des sources…</span>
-        <button class="btn btn-primary" id="btn-refresh-ports" type="button">↻ Actualiser Ports (IMF)</button>
-        <button class="btn" id="btn-refresh-weather" type="button">↻ Actualiser Météo</button>
+        <span class="pill" id="coverage-pill"><span class="dot"></span>Chargement…</span>
+        <button class="btn btn-primary" id="btn-refresh-ports" type="button">↻ Ports (IMF)</button>
+        <button class="btn" id="btn-refresh-marine" type="button">↻ Mer (Marine API)</button>
+        <button class="btn" id="btn-refresh-weather" type="button">↻ Météo</button>
       </div>
     </div>
   </header>
@@ -528,11 +428,11 @@
   <main class="container">
     <section class="hero">
       <div>
-        <div class="eyebrow">Infrastructure d'intelligence économique africaine</div>
+        <div class="eyebrow">Brut → Nettoyage → Observation Physique &amp; Maritime → Intelligence</div>
         <h1 id="corridor-title">Corridor Mombasa → Nairobi → Kampala</h1>
         <p>
-          Cette interface reflète strictement les données réelles actuellement collectées dans la plateforme
-          — aucun chiffre simulé, aucune estimation manuelle. Chaque nouvelle source ajoutée enrichit cet observatoire.
+          Prototype de démonstration : comment des sources hétérogènes (ports, état de la mer, météo, routes)
+          sont nettoyées, auditées puis croisées pour générer des signaux opérationnels et des thèses d'investissement traçables.
         </p>
       </div>
       <div class="hero-meta" id="hero-meta">Synchronisation…</div>
@@ -540,128 +440,287 @@
 
     <div class="status-banner" id="status-banner" role="status" aria-live="polite"></div>
 
-    <!-- Row 1: Map + Active Sources -->
-    <section class="grid-12">
-      <article class="card col-7">
+    <!-- Navigation tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" type="button">1. Vue d'ensemble &amp; Carte</button>
+      <button class="tab-btn" data-tab="quality" type="button">2. Nettoyage &amp; Qualité</button>
+      <button class="tab-btn" data-tab="marine" type="button">3. Mer, Ports &amp; Opérations</button>
+      <button class="tab-btn" data-tab="investment" type="button">4. Analyses &amp; Hypothèses</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div class="tab-panel active" id="tab-overview">
+      <section class="kpi-grid" id="executive-kpis"></section>
+
+      <section class="grid-12">
+        <article class="card col-7">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Périmètre géographique observé</div>
+              <div class="card-title">Corridor Afrique de l'Est &amp; Façade Océan Indien</div>
+              <div class="card-sub">Coordonnées WGS84 réelles des nœuds connectés</div>
+            </div>
+            <span class="badge badge-cyan" id="nodes-badge">3 nœuds</span>
+          </div>
+          <div class="map-shell">
+            <svg class="map-svg" id="corridor-map" viewBox="0 0 640 310"></svg>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Port maritime (IMF PortWatch + Mer)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Hub routier &amp; météo (OSM + Open-Meteo)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Destination corridor (Open-Meteo)</span>
+          </div>
+        </article>
+
+        <article class="card col-5">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Inventaire vivant</div>
+              <div class="card-title">Sources actives dans la plateforme</div>
+              <div class="card-sub">Provenance, nature et fraîcheur vérifiées</div>
+            </div>
+            <span class="badge badge-green" id="sources-badge">—</span>
+          </div>
+          <div class="source-list" id="source-list"></div>
+        </article>
+      </section>
+
+      <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-kicker">Périmètre géographique actif</div>
-            <div class="card-title">Entités couvertes — Afrique de l'Est</div>
-            <div class="card-sub">Coordonnées WGS84 réelles des nœuds connectés à la base</div>
+            <div class="card-kicker">Synthèse analytique immédiate</div>
+            <div class="card-title">Signaux clés extraits des données croisées</div>
+            <div class="card-sub">Un aperçu opérationnel + une thèse d'investissement dérivés en direct</div>
           </div>
-          <span class="badge badge-cyan" id="nodes-badge">3 nœuds actifs</span>
         </div>
+        <div class="signal-grid" id="overview-highlights"></div>
+      </section>
+    </div>
 
-        <div class="map-shell">
-          <svg class="map-svg" id="corridor-map" viewBox="0 0 640 310" aria-label="Carte du corridor Mombasa Nairobi Kampala"></svg>
-        </div>
-
-        <div class="map-legend">
-          <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Port maritime (IMF PortWatch)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Hub routier &amp; météo (OSM + Open-Meteo)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Point météo corridor (Open-Meteo)</span>
-        </div>
-      </article>
-
-      <article class="card col-5">
+    <!-- TAB 2: DATA CLEANING & QUALITY -->
+    <div class="tab-panel" id="tab-quality">
+      <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-kicker">Provenance &amp; Qualité</div>
-            <div class="card-title">Sources de données connectées</div>
-            <div class="card-sub">État vérifié de la couche d'ingestion locale</div>
+            <div class="card-kicker">Architecture de traitement</div>
+            <div class="card-title">De la donnée brute hétérogène à la donnée fiable</div>
+            <div class="card-sub">Chaque source traverse exactement la même chaîne avant toute analyse</div>
           </div>
-          <span class="badge badge-green" id="sources-badge">—</span>
+          <span class="badge badge-green" id="quality-global-badge">—</span>
         </div>
 
-        <div class="source-list" id="source-list"></div>
-
-        <div class="honesty-note">
-          <strong>Évolution progressive :</strong> les modules suivants (autres ports africains, prix réels de marchés WFP/FAO, indicateurs macro Banque Mondiale) s'afficheront ici dès qu'ils seront connectés à la base.
-        </div>
-      </article>
-    </section>
-
-    <!-- Row 2: IMF PortWatch Real Maritime Intelligence -->
-    <section class="card" id="ports-section">
-      <div class="card-header">
-        <div>
-          <div class="card-kicker">Couche maritime · IMF PortWatch (AIS satellitaire)</div>
-          <div class="card-title" id="port-title">Port of Mombasa (KE MBA · port757)</div>
-          <div class="card-sub" id="port-subtitle">Escales quotidiennes et flux commerciaux maritimes en tonnes métriques</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span class="badge badge-green" id="port-quality-badge">Observé quotidien</span>
-          <span class="badge badge-slate" id="port-activity-badge">—</span>
-        </div>
-      </div>
-
-      <div class="kpi-grid" id="port-kpis"></div>
-
-      <div class="grid-12">
-        <div class="chart-box col-7">
-          <div class="chart-title-row">
-            <span class="chart-title">Escales quotidiennes &amp; moyenne mobile 7 jours</span>
-            <span class="chart-note">Survolez une barre pour le détail journalier</span>
+        <div class="pipeline-strip">
+          <div class="pipe-step">
+            <div class="pipe-num">ÉTAPE 01</div>
+            <div class="pipe-name">Ingestion &amp; Provenance</div>
+            <div class="pipe-desc">Archivage brut horodaté (JSON/Parquet + registre SQLite append-only) avec licence et source.</div>
           </div>
-          <svg class="chart-svg" id="portcalls-chart" viewBox="0 0 640 215"></svg>
-        </div>
-
-        <div class="chart-box col-5">
-          <div class="chart-title-row">
-            <span class="chart-title">Volumes Import / Export quotidiens (MT)</span>
-            <span class="chart-note">Vert : Imports · Cyan : Exports</span>
+          <div class="pipe-step">
+            <div class="pipe-num">ÉTAPE 02</div>
+            <div class="pipe-name">Validation &amp; Nettoyage</div>
+            <div class="pipe-desc">Suppression des doublons, bornes physiques, traitement des valeurs nulles/négatives et trous calendaires.</div>
           </div>
-          <svg class="chart-svg" id="trade-chart" viewBox="0 0 460 215"></svg>
+          <div class="pipe-step">
+            <div class="pipe-num">ÉTAPE 03</div>
+            <div class="pipe-name">Détection d'anomalies</div>
+            <div class="pipe-desc">Repérage statistique des pics inhabituels (|z| ≥ 2,0) et audit de complétude des attributs OSM.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">ÉTAPE 04</div>
+            <div class="pipe-name">Signaux analytiques</div>
+            <div class="pipe-desc">Croisement Port × Mer × Météo × Routes pour produire des scores et recommandations traçables.</div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="chart-box">
-        <div class="chart-title-row">
-          <span class="chart-title">Répartition des escales par type de navire (période observée)</span>
-          <span class="chart-note" id="vessel-mix-total">—</span>
-        </div>
-        <div class="bar-list" id="vessel-mix-bars"></div>
-      </div>
-    </section>
-
-    <!-- Row 3: Weather + OSM Road Infrastructure -->
-    <section class="grid-12">
-      <article class="card col-7">
+      <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-kicker">Conditions physiques · Open-Meteo</div>
-            <div class="card-title">Météo &amp; risque transport sur le corridor</div>
-            <div class="card-sub" id="weather-subtitle">Prévisions horaires réelles sur les 24 prochaines heures</div>
+            <div class="card-kicker">Audit temps réel sur les fichiers locaux</div>
+            <div class="card-title">Rapport de nettoyage &amp; qualité par source</div>
+            <div class="card-sub">Calculé en direct sur tes datasets (`ports`, `weather`, `osm_roads`)</div>
           </div>
-          <span class="badge badge-cyan" id="weather-mode-badge">—</span>
         </div>
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Lignes brutes</th>
+                <th>Lignes propres</th>
+                <th>Doublons / Nulls corrigés</th>
+                <th>Anomalies / Trous</th>
+                <th>Complétude</th>
+                <th>Diagnostic détaillé</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
 
-        <div class="weather-grid" id="weather-grid"></div>
-      </article>
-
-      <article class="card col-5">
+      <section class="card">
         <div class="card-header">
           <div>
             <div class="card-kicker">Infrastructure physique · OpenStreetMap</div>
-            <div class="card-title">Réseau routier cartographié</div>
-            <div class="card-sub" id="roads-subtitle">Extrait Parquet vérifié</div>
+            <div class="card-title">Couverture routière et qualité des attributs (Nairobi)</div>
+            <div class="card-sub" id="roads-subtitle">—</div>
           </div>
           <span class="badge badge-slate">Graphe statique</span>
         </div>
-
-        <div class="kpi-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));" id="roads-kpis"></div>
-
+        <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));" id="roads-kpis"></div>
         <div class="bar-list" id="roads-bars"></div>
+      </section>
+    </div>
 
-        <div class="honesty-note" id="roads-note">
-          Couverture actuelle : Nairobi uniquement. L'extraction routière complète du corridor Mombasa–Kampala viendra enrichir ce bloc.
+    <!-- TAB 3: SEA STATE, PORTS & OPERATIONS -->
+    <div class="tab-panel" id="tab-marine">
+      <section class="grid-12">
+        <article class="card col-7">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Simulation &amp; Observation maritime · Large de Mombasa</div>
+              <div class="card-title">État de la mer &amp; fenêtre d'accostage (Kilindini)</div>
+              <div class="card-sub" id="sea-mode-label">—</div>
+            </div>
+            <span class="badge badge-cyan" id="sea-berthing-badge">—</span>
+          </div>
+
+          <div class="sea-stage">
+            <canvas class="sea-canvas" id="sea-canvas"></canvas>
+            <div class="sea-overlay">
+              <div class="sea-readout">
+                <strong id="sea-wave-big">— m</strong>
+                <span id="sea-wave-sub">Hauteur significative · Douglas —</span>
+              </div>
+              <div class="sea-readout" style="text-align:right;">
+                <strong id="sea-period-big" style="color:#6ee7b7;">— s</strong>
+                <span id="sea-swell-sub">Houle de fond : — m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-title-row">
+              <span class="chart-title">Profil de hauteur des vagues &amp; houle sur 24 heures (m)</span>
+              <span class="chart-note">Cyan : vagues totales · Tirets : houle de fond</span>
+            </div>
+            <svg class="chart-svg" id="sea-24h-chart" viewBox="0 0 600 185" style="height:185px;"></svg>
+          </div>
+        </article>
+
+        <article class="card col-5">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Indice composite opérationnel</div>
+              <div class="card-title">Tension du corridor Mombasa–Kampala</div>
+              <div class="card-sub">Pondération : 50 % Port · 25 % Mer · 25 % Météo</div>
+            </div>
+            <span class="badge badge-green" id="op-status-badge">—</span>
+          </div>
+
+          <div class="kpi" style="align-items:center;text-align:center;padding:22px;">
+            <div class="kpi-label"><span>Score de tension opérationnelle (0 = fluide · 100 = critique)</span></div>
+            <div class="kpi-value" style="font-size:42px;" id="op-score-big">—</div>
+            <div class="kpi-foot" id="op-score-sub">Calculé sur les dernières données nettoyées</div>
+          </div>
+
+          <div class="bar-list" id="tension-breakdown"></div>
+
+          <div class="honesty-note" id="sea-honesty-note">
+            La simulation de la mer utilise les vraies vitesses de vent côtières mesurées/prévues à Mombasa (modèle Pierson-Moskowitz + houle océan Indien). Cliquez sur « Mer (Marine API) » pour basculer sur les vagues directes Open-Meteo Marine.
+          </div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Flux maritimes · IMF PortWatch (AIS satellitaire)</div>
+            <div class="card-title" id="port-title">Port of Mombasa (KE MBA · port757)</div>
+            <div class="card-sub" id="port-subtitle">—</div>
+          </div>
+          <span class="badge badge-green" id="port-activity-badge">—</span>
         </div>
-      </article>
-    </section>
+
+        <div class="kpi-grid" id="port-kpis"></div>
+
+        <div class="grid-12">
+          <div class="chart-box col-7">
+            <div class="chart-title-row">
+              <span class="chart-title">Escales quotidiennes &amp; moyenne mobile 7 jours</span>
+              <span class="chart-note">Point rouge = anomalie statistique (|z| ≥ 2,0)</span>
+            </div>
+            <svg class="chart-svg" id="portcalls-chart" viewBox="0 0 640 210"></svg>
+          </div>
+          <div class="chart-box col-5">
+            <div class="chart-title-row">
+              <span class="chart-title">Volumes Import / Export quotidiens (MT)</span>
+              <span class="chart-note">Vert : Imports · Cyan : Exports</span>
+            </div>
+            <svg class="chart-svg" id="trade-chart" viewBox="0 0 460 210"></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Conditions physiques terrestres · Open-Meteo</div>
+            <div class="card-title">Météo &amp; risque transport sur les 3 étapes</div>
+            <div class="card-sub" id="weather-subtitle">—</div>
+          </div>
+          <span class="badge badge-cyan" id="weather-mode-badge">—</span>
+        </div>
+        <div class="weather-grid" id="weather-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Intelligence opérationnelle (24h – 7j)</div>
+            <div class="card-title">Signaux &amp; recommandations opérationnelles</div>
+            <div class="card-sub">Dérivés automatiquement du croisement PortWatch × Mer × Météo</div>
+          </div>
+        </div>
+        <div class="signal-grid" id="operational-signals-grid"></div>
+      </section>
+    </div>
+
+    <!-- TAB 4: STRUCTURAL ANALYSIS & HYPOTHESES -->
+    <div class="tab-panel" id="tab-investment">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Analyse structurelle · Statut épistémique explicite</div>
+            <div class="card-title">Observations structurelles &amp; hypothèses à valider</div>
+            <div class="card-sub">Chaque fiche distingue explicitement l'observation directe de l'hypothèse nécessitant un historique plus profond — aucune recommandation d'investissement sur faible échantillon</div>
+          </div>
+          <span class="badge badge-indigo">Rigueur analytique</span>
+        </div>
+        <div class="signal-grid" id="investment-signals-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Structure sectorielle du commerce maritime</div>
+            <div class="card-title">Mix de flotte à Mombasa (période observée)</div>
+            <div class="card-sub">Indique quelles filières (conteneurs, vrac industriel/céréales, énergie) tirent la demande</div>
+          </div>
+          <span class="badge badge-slate" id="vessel-mix-total">—</span>
+        </div>
+        <div class="bar-list" id="vessel-mix-bars"></div>
+      </section>
+
+      <div class="honesty-note">
+        <strong>Prochaine étape d'enrichissement investissement :</strong> ajouter les autres grands ports régionaux (Dar es Salaam, Djibouti, Durban sur 12–24 mois), les prix réels de marchés (WFP/HDX) et les indicateurs macro (Banque Mondiale : PIB, inflation, devises) pour croiser ces flux physiques avec les prix et la croissance économique pays par pays.
+      </div>
+    </div>
 
     <footer class="footer">
       <span>DATA AFRICAN · Infrastructure d'intelligence économique africaine</span>
-      <span>API REST disponible sur <a href="/docs" target="_blank" rel="noopener">/docs</a> · <a href="/v1/observatory/overview" target="_blank" rel="noopener">/v1/observatory/overview</a></span>
+      <span>API : <a href="/docs" target="_blank" rel="noopener">/docs</a> · <a href="/v1/observatory/overview" target="_blank" rel="noopener">/v1/observatory/overview</a></span>
     </footer>
   </main>
 
@@ -672,30 +731,42 @@
     const fmtDec = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
     const tooltip = document.getElementById("tooltip");
 
+    let seaAnimState = { waveHeight: 0.7, period: 7.0, phase: 0, running: false };
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "marine") resizeSeaCanvas();
+      });
+    });
+
     function showTooltip(evt, html) {
       tooltip.innerHTML = html;
       tooltip.style.display = "block";
-      const pad = 14;
-      let left = evt.clientX + pad;
+      let left = evt.clientX + 14;
       let top = evt.clientY - 12;
-      if (left + 210 > window.innerWidth) left = evt.clientX - 215;
-      if (top + 120 > window.innerHeight) top = window.innerHeight - 130;
+      if (left + 215 > window.innerWidth) left = evt.clientX - 220;
+      if (top + 125 > window.innerHeight) top = window.innerHeight - 135;
       tooltip.style.left = left + "px";
       tooltip.style.top = Math.max(8, top) + "px";
     }
-    function hideTooltip() {
-      tooltip.style.display = "none";
-    }
+    function hideTooltip() { tooltip.style.display = "none"; }
 
     function setBanner(message, type) {
       const el = document.getElementById("status-banner");
-      if (!message) {
-        el.className = "status-banner";
-        el.textContent = "";
-        return;
-      }
+      if (!message) { el.className = "status-banner"; el.textContent = ""; return; }
       el.className = `status-banner show ${type}`;
       el.textContent = message;
+    }
+
+    function severityBadge(sev) {
+      if (sev === "ALERTE" || sev === "HIGH" || sev === "PERTURBÉ") return `<span class="badge badge-rose">${sev}</span>`;
+      if (sev === "VIGILANCE" || sev === "MODERATE") return `<span class="badge badge-amber">${sev}</span>`;
+      return `<span class="badge badge-green">${sev}</span>`;
     }
 
     function riskBadge(level) {
@@ -704,10 +775,72 @@
       return '<span class="badge badge-green">Risque faible</span>';
     }
 
-    function activityBadge(level) {
-      if (level === "HIGH") return { text: "Activité élevée", cls: "badge-amber" };
-      if (level === "LOW") return { text: "Activité basse", cls: "badge-cyan" };
-      return { text: "Activité normale", cls: "badge-green" };
+    function epistemicBadge(sig) {
+      const label = sig.epistemic_label || sig.epistemic_type || "Analyse";
+      const cls =
+        sig.epistemic_type === "direct_observation" ? "badge-green"
+        : sig.epistemic_type === "model_estimate" ? "badge-cyan"
+        : sig.epistemic_type === "hypothesis_requiring_validation" ? "badge-amber"
+        : "badge-indigo";
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function renderSignalCard(sig, isInvestment = false) {
+      const metricsHtml = Object.entries(sig.metrics || {}).map(
+        ([k, v]) => `<div class="sig-metric"><span>${k}</span><strong>${v}</strong></div>`
+      ).join("");
+      const badge = isInvestment
+        ? epistemicBadge(sig)
+        : `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">${epistemicBadge(sig)}${severityBadge(sig.severity || "FLUIDE")}</div>`;
+      const extra = isInvestment
+        ? `<ul class="signal-opps">${(sig.opportunities || []).map(o => `<li>${o}</li>`).join("")}</ul>`
+        : `<div class="signal-rec"><strong>Lecture opérationnelle :</strong> ${sig.recommendation}</div>`;
+
+      return `
+        <div class="signal-card">
+          <div class="signal-top">
+            <div>
+              <div class="signal-cat">${sig.category}</div>
+              <div class="signal-title">${sig.title}</div>
+            </div>
+            ${badge}
+          </div>
+          <div class="signal-body">${isInvestment ? sig.thesis : sig.summary}</div>
+          ${extra}
+          <div style="font-size:11px;color:var(--text-dim);">Sources : ${(sig.sources || []).join(" + ")} · Confiance : ${sig.confidence}</div>
+          <div class="signal-metrics">${metricsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderExecutiveKPIs(data) {
+      const intel = data.intelligence;
+      const marine = data.marine;
+      const ports = data.ports;
+      const q = intel.quality_summary;
+
+      document.getElementById("executive-kpis").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label"><span>Tension opérationnelle</span>${severityBadge(intel.operational_status)}</div>
+          <div class="kpi-value">${fmtDec.format(intel.operational_tension_score)}<span style="font-size:13px;color:var(--text-dim);"> / 100</span></div>
+          <div class="kpi-foot">Port ${intel.components.port_pressure} · Mer ${intel.components.sea_pressure} · Météo ${intel.components.weather_pressure}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>État de la mer (Mombasa)</span><span class="badge badge-cyan">${marine.available ? marine.berthing_status : "—"}</span></div>
+          <div class="kpi-value" style="color:#7dd3fc;">${marine.available ? marine.current_wave_height_m + " m" : "—"}</div>
+          <div class="kpi-foot">${marine.available ? marine.current_sea_label + " · Douglas " + marine.current_douglas_scale : "Indisponible"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Imports Mombasa (30j)</span><span class="badge badge-green">IMF réel</span></div>
+          <div class="kpi-value" style="color:#6ee7b7;">${ports.available ? fmtInt.format(ports.metrics.total_import_mt) : "—"} <span style="font-size:12px;">MT</span></div>
+          <div class="kpi-foot">${ports.available ? "Dernier jour : " + ports.metrics.latest_portcalls + " escales (" + ports.metrics.date_end + ")" : "—"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label"><span>Qualité &amp; Nettoyage</span><span class="badge badge-green">${q.sources_audited} sources</span></div>
+          <div class="kpi-value">${q.avg_completeness_pct} %</div>
+          <div class="kpi-foot">${fmtInt.format(q.total_clean_rows)} / ${fmtInt.format(q.total_raw_rows)} lignes propres</div>
+        </div>
+      `;
     }
 
     function renderMap(overview) {
@@ -715,7 +848,6 @@
       const nodes = overview.corridor.nodes || [];
       document.getElementById("nodes-badge").textContent = `${nodes.length} nœuds actifs`;
 
-      // Geographic bounds covering Uganda, Kenya & Mombasa coast (lon 31..41.5, lat -5.2..1.8)
       const lonMin = 30.8, lonMax = 41.6, latMin = -5.2, latMax = 1.8;
       const W = 640, H = 310;
       const proj = (lon, lat) => [
@@ -723,7 +855,6 @@
         ((latMax - lat) / (latMax - latMin)) * H,
       ];
 
-      // Subtle coordinate grid
       let gridSvg = "";
       for (let lon = 32; lon <= 41; lon += 2) {
         const [x] = proj(lon, 0);
@@ -736,21 +867,16 @@
         gridSvg += `<text x="8" y="${y - 4}" fill="#475569" font-size="10" font-family="monospace">${lat === 0 ? "0° Éq." : Math.abs(lat) + "°S"}</text>`;
       }
 
-      // Stylized Indian Ocean coast polygon (east of Kenya coastline)
       const coastPts = [
         [41.5, 1.8], [41.5, -5.2], [39.1, -5.2], [39.45, -4.65],
         [39.66, -4.05], [40.12, -3.22], [40.90, -2.27], [41.5, -1.6]
       ].map(([lo, la]) => proj(lo, la).join(",")).join(" ");
 
-      // Stylized Lake Victoria ellipse near Kampala
       const [lvx, lvy] = proj(33.2, -1.0);
-
-      // Country labels
       const [kx, ky] = proj(37.6, 0.55);
-      const [ux, uy] = proj(32.1, 1.1);
-      const [ox, oy] = proj(40.55, -3.9);
+      const [ux, uy] = proj(32.1, 1.15);
+      const [ox, oy] = proj(40.55, -3.65);
 
-      // Corridor polyline
       const coords = nodes.map(n => proj(n.longitude, n.latitude));
       const polyline = coords.map(c => c.join(",")).join(" ");
 
@@ -762,32 +888,41 @@
       nodes.forEach((n, idx) => {
         const [x, y] = coords[idx];
         const color = idx === 0 ? "#10b981" : idx === 1 ? "#38bdf8" : "#f59e0b";
-        const labelX = idx === 0 ? x - 14 : x + 14;
-        const anchor = idx === 0 ? "end" : "start";
+        const labelX = idx === 0 ? x - 14 : (idx === 2 ? x : x + 14);
+        const labelY = idx === 2 ? y - 18 : y - 4;
+        const anchor = idx === 0 ? "end" : (idx === 2 ? "start" : "start");
         const w = weatherByName[n.name.replace("Port of ", "").toLowerCase()];
         const extra = idx === 0 && overview.ports.available
-          ? `${overview.ports.metrics.latest_portcalls} escales · ${fmtInt.format(overview.ports.metrics.latest_import_mt)} MT`
+          ? `${overview.ports.metrics.latest_portcalls} esc. · vagues ${overview.marine.available ? overview.marine.current_wave_height_m + "m" : "—"}`
           : w
             ? `${w.temperature_2m}°C · pluie ${w.rain_mm} mm`
             : n.locode || "";
 
         nodesSvg += `
-          <g class="map-node" data-idx="${idx}" style="cursor:pointer;">
-            <circle cx="${x}" cy="${y}" r="14" fill="${color}" opacity="0.16"/>
+          <g>
+            <circle cx="${x}" cy="${y}" r="14" fill="${color}" opacity="0.18"/>
             <circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#070b14" stroke-width="2"/>
-            <text x="${labelX}" y="${y - 4}" text-anchor="${anchor}" fill="#f1f5f9" font-size="12.5" font-weight="700">${n.name}</text>
-            <text x="${labelX}" y="${y + 11}" text-anchor="${anchor}" fill="#94a3b8" font-size="10.5" font-family="monospace">${extra}</text>
+            <text x="${labelX}" y="${labelY}" text-anchor="${anchor}" fill="#f1f5f9" font-size="12.5" font-weight="700">${n.name}</text>
+            <text x="${labelX}" y="${labelY + 14}" text-anchor="${anchor}" fill="#94a3b8" font-size="10.5" font-family="monospace">${extra}</text>
           </g>
         `;
       });
 
+      // Decorative ocean wave lines near Mombasa
+      const [wx, wy] = proj(40.35, -4.15);
+      const seaWaves = `
+        <path d="M ${wx-26} ${wy} q 10 -6 20 0 t 20 0 t 20 0" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
+        <path d="M ${wx-18} ${wy+10} q 10 -6 20 0 t 20 0 t 20 0" fill="none" stroke="rgba(56,189,248,0.3)" stroke-width="1.3"/>
+      `;
+
       svg.innerHTML = `
         ${gridSvg}
-        <polygon points="${coastPts}" fill="rgba(56,189,248,0.11)" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+        <polygon points="${coastPts}" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.3)" stroke-width="1.2"/>
         <ellipse cx="${lvx}" cy="${lvy}" rx="46" ry="54" fill="rgba(56,189,248,0.10)" stroke="rgba(56,189,248,0.22)"/>
+        ${seaWaves}
         <text x="${ux}" y="${uy}" fill="rgba(148,163,184,0.35)" font-size="12" font-weight="700" letter-spacing="3">OUGANDA</text>
         <text x="${kx}" y="${ky}" fill="rgba(148,163,184,0.35)" font-size="12" font-weight="700" letter-spacing="3">KENYA</text>
-        <text x="${ox}" y="${oy}" fill="rgba(56,189,248,0.45)" font-size="10.5" font-weight="600" text-anchor="middle">OCÉAN INDIEN</text>
+        <text x="${ox}" y="${oy}" fill="rgba(56,189,248,0.5)" font-size="10" font-weight="600" text-anchor="middle">OCÉAN INDIEN</text>
         <polyline points="${polyline}" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="2.5" stroke-dasharray="6 5"/>
         ${nodesSvg}
       `;
@@ -798,17 +933,18 @@
       const activeCount = sources.filter(s => s.status === "active").length;
       document.getElementById("sources-badge").textContent = `${activeCount}/${sources.length} actives`;
       document.getElementById("coverage-pill").innerHTML =
-        `<span class="dot"></span>${activeCount} sources actives · ${overview.corridor.countries.join(" / ")}`;
+        `<span class="dot"></span>${activeCount} couches actives · ${overview.corridor.countries.join(" / ")}`;
 
       const qualityLabels = {
         observed_daily: { label: "Observé quotidien", cls: "badge-green" },
         forecast: { label: "Prévision horaire", cls: "badge-cyan" },
+        marine_forecast: { label: "Marine API live", cls: "badge-cyan" },
+        physical_wind_model: { label: "Modèle physique mer", cls: "badge-indigo" },
         static_graph: { label: "Graphe statique", cls: "badge-slate" },
         missing: { label: "Non collecté", cls: "badge-rose" },
       };
 
-      const container = document.getElementById("source-list");
-      container.innerHTML = sources.map(s => {
+      document.getElementById("source-list").innerHTML = sources.map(s => {
         const q = qualityLabels[s.quality] || { label: s.quality, cls: "badge-slate" };
         const updated = s.last_updated ? String(s.last_updated).slice(0, 10) : "—";
         return `
@@ -822,7 +958,7 @@
             </div>
             <div class="source-meta">
               <span>${s.coverage}</span>
-              <span style="font-family:var(--mono);color:var(--text);">${fmtInt.format(s.record_count)} ${s.record_unit}</span>
+              <span class="mono" style="color:var(--text);">${fmtInt.format(s.record_count)} ${s.record_unit}</span>
             </div>
             <div class="source-license">Dernière donnée : ${updated} · ${s.license}</div>
           </div>
@@ -830,26 +966,189 @@
       }).join("");
     }
 
-    function renderPorts(ports) {
-      if (!ports || !ports.available) {
-        document.getElementById("port-kpis").innerHTML =
-          '<div class="honesty-note" style="grid-column:1/-1;">Aucune donnée IMF PortWatch collectée. Cliquez sur « Actualiser Ports (IMF) ».</div>';
-        return;
+    function renderQualityAudit(reports, summary) {
+      document.getElementById("quality-global-badge").textContent =
+        `Complétude moy. ${summary.avg_completeness_pct} %`;
+
+      document.getElementById("audit-tbody").innerHTML = (reports || []).map(r => `
+        <tr>
+          <td><strong>${r.label || r.source}</strong></td>
+          <td class="mono">${fmtInt.format(r.raw_rows)}</td>
+          <td class="mono" style="color:#6ee7b7;">${fmtInt.format(r.clean_rows)}</td>
+          <td class="mono">${r.duplicates_removed} doubl. / ${r.null_cells_fixed} nulls</td>
+          <td class="mono">${r.outliers_flagged} anom. / ${r.missing_dates_detected} trous</td>
+          <td class="mono"><strong>${r.completeness_pct} %</strong></td>
+          <td style="color:var(--text-muted);">${(r.issues || []).join(" · ")}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Animated physical sea canvas
+    function resizeSeaCanvas() {
+      const canvas = document.getElementById("sea-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+      }
+    }
+
+    function startSeaAnimation() {
+      if (seaAnimState.running) return;
+      seaAnimState.running = true;
+      const canvas = document.getElementById("sea-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function frame() {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w > 0 && h > 0) {
+          ctx.clearRect(0, 0, w, h);
+          const dpr = window.devicePixelRatio || 1;
+          const amp = Math.min(34, Math.max(8, seaAnimState.waveHeight * 22)) * dpr;
+          const speed = 0.025 + (1 / Math.max(4, seaAnimState.period)) * 0.08;
+          seaAnimState.phase += speed;
+
+          // 3 layered ocean waves
+          const layers = [
+            { yBase: h * 0.54, a: amp * 0.65, freq: 0.008 / dpr, speedMul: 0.7, color: "rgba(56, 189, 248, 0.22)" },
+            { yBase: h * 0.62, a: amp * 0.85, freq: 0.011 / dpr, speedMul: 1.0, color: "rgba(14, 165, 233, 0.36)" },
+            { yBase: h * 0.70, a: amp * 1.0,  freq: 0.014 / dpr, speedMul: 1.35, color: "rgba(16, 185, 129, 0.32)" },
+          ];
+          layers.forEach((L, idx) => {
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            for (let x = 0; x <= w; x += 6 * dpr) {
+              const y = L.yBase + Math.sin(x * L.freq + seaAnimState.phase * L.speedMul + idx) * L.a;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fillStyle = L.color;
+            ctx.fill();
+          });
+
+          // Horizon subtle line & vessel silhouette bobbing on wave
+          const shipX = w * 0.52;
+          const shipY = h * 0.61 + Math.sin(shipX * (0.011 / dpr) + seaAnimState.phase + 1) * (amp * 0.85);
+          const slope = Math.cos(shipX * (0.011 / dpr) + seaAnimState.phase + 1) * 0.08 * Math.min(2, seaAnimState.waveHeight);
+          ctx.save();
+          ctx.translate(shipX, shipY - 4 * dpr);
+          ctx.rotate(slope);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.moveTo(-28 * dpr, 0);
+          ctx.lineTo(30 * dpr, 0);
+          ctx.lineTo(22 * dpr, 9 * dpr);
+          ctx.lineTo(-22 * dpr, 9 * dpr);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#10b981";
+          ctx.fillRect(-16 * dpr, -9 * dpr, 12 * dpr, 9 * dpr);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(-2 * dpr, -7 * dpr, 14 * dpr, 7 * dpr);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillRect(14 * dpr, -12 * dpr, 7 * dpr, 12 * dpr);
+          ctx.restore();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function renderMarine(marine, intel) {
+      if (marine && marine.available) {
+        seaAnimState.waveHeight = marine.current_wave_height_m || 0.7;
+        seaAnimState.period = marine.current_wave_period_s || 7.0;
+        document.getElementById("sea-mode-label").textContent = marine.mode_label;
+        document.getElementById("sea-berthing-badge").textContent = `Accostage : ${marine.berthing_status}`;
+        document.getElementById("sea-wave-big").textContent = `${marine.current_wave_height_m} m`;
+        document.getElementById("sea-wave-sub").textContent = `${marine.current_sea_label} · Douglas ${marine.current_douglas_scale}`;
+        document.getElementById("sea-period-big").textContent = `${marine.current_wave_period_s} s`;
+        document.getElementById("sea-swell-sub").textContent = `Houle de fond : ${marine.current_swell_height_m} m · Pic 24h : ${marine.max_24h_wave_height_m} m`;
+
+        // 24h wave chart
+        const rows = marine.hourly_24h || [];
+        const svg = document.getElementById("sea-24h-chart");
+        const W = 600, H = 185, padL = 36, padR = 12, padT = 14, padB = 26;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const maxW = Math.max(...rows.map(r => r.wave_height_m), 1.5) * 1.15;
+
+        let grid = "";
+        for (let i = 0; i <= 3; i++) {
+          const val = (maxW / 3) * i;
+          const y = padT + plotH - (val / maxW) * plotH;
+          grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.1)"/>`;
+          grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${val.toFixed(1)}m</text>`;
+        }
+
+        const wavePts = [], swellPts = [];
+        let dots = "";
+        rows.forEach((r, idx) => {
+          const x = padL + (idx / Math.max(1, rows.length - 1)) * plotW;
+          const wy = padT + plotH - (r.wave_height_m / maxW) * plotH;
+          const sy = padT + plotH - (r.swell_height_m / maxW) * plotH;
+          wavePts.push(`${x},${wy}`);
+          swellPts.push(`${x},${sy}`);
+          dots += `<circle class="sea-pt" data-idx="${idx}" cx="${x}" cy="${wy}" r="3.5" fill="#38bdf8" style="cursor:pointer;"/>`;
+          if (idx === 0 || idx === Math.floor(rows.length / 2) || idx === rows.length - 1) {
+            dots += `<text x="${x}" y="${H - 6}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${String(r.time).slice(11, 16) || idx + "h"}</text>`;
+          }
+        });
+
+        svg.innerHTML = `
+          ${grid}
+          <polyline points="${swellPts.join(" ")}" fill="none" stroke="rgba(148,163,184,0.6)" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <polyline points="${wavePts.join(" ")}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+          ${dots}
+        `;
+
+        svg.querySelectorAll(".sea-pt").forEach(pt => {
+          pt.addEventListener("mousemove", e => {
+            const r = rows[Number(pt.dataset.idx)];
+            showTooltip(e, `
+              <strong>${String(r.time).replace("T", " ")}</strong>
+              <div>Vagues totales : <span>${r.wave_height_m} m</span></div>
+              <div>Houle de fond : <span>${r.swell_height_m} m</span></div>
+              <div>Période : <span>${r.wave_period_s} s</span></div>
+              <div>État : <span>${r.sea_label} (D${r.douglas_scale})</span></div>
+            `);
+          });
+          pt.addEventListener("mouseleave", hideTooltip);
+        });
       }
 
-      const m = ports.metrics;
-      document.getElementById("port-title").textContent =
-        `${ports.port_name} (${ports.locode || ports.port_id} · ${ports.port_id})`;
-      document.getElementById("port-subtitle").textContent =
-        `Période observée : ${m.date_start} → ${m.date_end} (${m.days_observed} jours réels · ${ports.country})`;
+      // Operational tension panel
+      const opBadge = document.getElementById("op-status-badge");
+      opBadge.textContent = intel.operational_status;
+      opBadge.className = "badge " + (intel.operational_status === "ALERTE" ? "badge-rose" : intel.operational_status === "VIGILANCE" ? "badge-amber" : "badge-green");
+      document.getElementById("op-score-big").textContent = `${fmtDec.format(intel.operational_tension_score)} / 100`;
 
-      const act = activityBadge(ports.latest_activity_level);
-      const actEl = document.getElementById("port-activity-badge");
-      actEl.textContent = act.text;
-      actEl.className = `badge ${act.cls}`;
+      const comps = [
+        ["Pression portuaire (50 %)", intel.components.port_pressure, "#10b981"],
+        ["Sévérité maritime (25 %)", intel.components.sea_pressure, "#38bdf8"],
+        ["Risque météo corridor (25 %)", intel.components.weather_pressure, "#f59e0b"],
+      ];
+      document.getElementById("tension-breakdown").innerHTML = comps.map(([label, val, col]) => `
+        <div class="bar-item">
+          <div class="bar-item-top"><span>${label}</span><span>${val} / 100</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, val)}%;background:${col};"></div></div>
+        </div>
+      `).join("");
+
+      resizeSeaCanvas();
+      startSeaAnimation();
+    }
+
+    function renderPorts(ports) {
+      if (!ports || !ports.available) return;
+      const m = ports.metrics;
+      document.getElementById("port-title").textContent = `${ports.port_name} (${ports.locode || ports.port_id} · ${ports.port_id})`;
+      document.getElementById("port-subtitle").textContent = `Période nettoyée : ${m.date_start} → ${m.date_end} (${m.days_observed} jours réels · ${ports.country})`;
+      document.getElementById("port-activity-badge").textContent = `Activité : ${ports.latest_activity_level}`;
 
       const ratioImEx = m.total_export_mt > 0 ? (m.total_import_mt / m.total_export_mt).toFixed(1) : "—";
-
       document.getElementById("port-kpis").innerHTML = `
         <div class="kpi">
           <div class="kpi-label"><span>Escales (dernier jour)</span><span>${m.date_end}</span></div>
@@ -858,12 +1157,12 @@
         </div>
         <div class="kpi">
           <div class="kpi-label"><span>Imports maritimes</span><span>Dernier jour</span></div>
-          <div class="kpi-value" style="color:#6ee7b7;">${fmtInt.format(m.latest_import_mt)} <span style="font-size:13px;font-weight:500;">MT</span></div>
+          <div class="kpi-value" style="color:#6ee7b7;">${fmtInt.format(m.latest_import_mt)} <span style="font-size:12px;">MT</span></div>
           <div class="kpi-foot">Total ${m.days_observed}j : ${fmtInt.format(m.total_import_mt)} MT</div>
         </div>
         <div class="kpi">
           <div class="kpi-label"><span>Exports maritimes</span><span>Dernier jour</span></div>
-          <div class="kpi-value" style="color:#7dd3fc;">${fmtInt.format(m.latest_export_mt)} <span style="font-size:13px;font-weight:500;">MT</span></div>
+          <div class="kpi-value" style="color:#7dd3fc;">${fmtInt.format(m.latest_export_mt)} <span style="font-size:12px;">MT</span></div>
           <div class="kpi-foot">Total ${m.days_observed}j : ${fmtInt.format(m.total_export_mt)} MT</div>
         </div>
         <div class="kpi">
@@ -873,16 +1172,11 @@
         </div>
       `;
 
-      renderPortcallsChart(ports.daily_activity);
-      renderTradeChart(ports.daily_activity);
-      renderVesselMix(ports.vessel_mix);
-    }
-
-    function renderPortcallsChart(rows) {
+      // Portcalls chart with anomaly markers
+      const rows = ports.daily_activity;
       const svg = document.getElementById("portcalls-chart");
-      const W = 640, H = 215, padL = 34, padR = 12, padT = 14, padB = 28;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
+      const W = 640, H = 210, padL = 34, padR = 12, padT = 14, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
       const maxVal = Math.max(...rows.map(r => Math.max(r.portcalls, r.rolling_7d_portcalls)), 1) * 1.15;
       const barW = Math.max(4, (plotW / rows.length) - 4);
 
@@ -894,7 +1188,7 @@
         grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${Math.round(val)}</text>`;
       }
 
-      let bars = "";
+      let bars = "", anomalyDots = "";
       const linePts = [];
       rows.forEach((r, idx) => {
         const cx = padL + (idx + 0.5) * (plotW / rows.length);
@@ -902,71 +1196,59 @@
         const y = padT + plotH - h;
         const color = r.activity_level === "HIGH" ? "#f59e0b" : r.activity_level === "LOW" ? "#38bdf8" : "#10b981";
         bars += `<rect class="pc-bar" data-idx="${idx}" x="${cx - barW / 2}" y="${y}" width="${barW}" height="${Math.max(1, h)}" rx="3" fill="${color}" opacity="0.85" style="cursor:pointer;"/>`;
-
-        const ly = padT + plotH - (r.rolling_7d_portcalls / maxVal) * plotH;
-        linePts.push(`${cx},${ly}`);
-
+        if (r.is_anomaly) {
+          anomalyDots += `<circle cx="${cx}" cy="${Math.max(8, y - 6)}" r="4" fill="#f43f5e" stroke="#070b14" stroke-width="1.5"/>`;
+        }
+        linePts.push(`${cx},${padT + plotH - (r.rolling_7d_portcalls / maxVal) * plotH}`);
         if (idx === 0 || idx === Math.floor(rows.length / 2) || idx === rows.length - 1) {
           bars += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${r.date.slice(5)}</text>`;
         }
       });
 
-      svg.innerHTML = `
-        ${grid}
-        ${bars}
-        <polyline points="${linePts.join(" ")}" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"/>
-      `;
-
+      svg.innerHTML = `${grid}${bars}<polyline points="${linePts.join(" ")}" fill="none" stroke="#f8fafc" stroke-width="2" style="pointer-events:none;"/>${anomalyDots}`;
       svg.querySelectorAll(".pc-bar").forEach(bar => {
         bar.addEventListener("mousemove", e => {
           const r = rows[Number(bar.dataset.idx)];
           showTooltip(e, `
-            <strong>${r.date}</strong>
+            <strong>${r.date}${r.is_anomaly ? " · ANOMALIE" : ""}</strong>
             <div>Escales : <span>${r.portcalls}</span></div>
-            <div>Moy. mobile 7j : <span>${r.rolling_7d_portcalls}</span></div>
+            <div>Moy. 7j : <span>${r.rolling_7d_portcalls}</span></div>
             <div>Imports : <span>${fmtInt.format(r.import_mt)} MT</span></div>
             <div>Exports : <span>${fmtInt.format(r.export_mt)} MT</span></div>
           `);
         });
         bar.addEventListener("mouseleave", hideTooltip);
       });
-    }
 
-    function renderTradeChart(rows) {
-      const svg = document.getElementById("trade-chart");
-      const W = 460, H = 215, padL = 48, padR = 10, padT = 14, padB = 28;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-      const maxVal = Math.max(...rows.map(r => r.total_trade_mt), 1) * 1.1;
-      const barW = Math.max(3, (plotW / rows.length) - 3);
+      // Trade chart
+      const tsvg = document.getElementById("trade-chart");
+      const tW = 460, tH = 210, tpL = 48, tpR = 10, tpT = 14, tpB = 28;
+      const tPlotW = tW - tpL - tpR, tPlotH = tH - tpT - tpB;
+      const maxT = Math.max(...rows.map(r => r.total_trade_mt), 1) * 1.1;
+      const tBarW = Math.max(3, (tPlotW / rows.length) - 3);
 
-      let grid = "";
+      let tgrid = "", tbars = "";
       for (let i = 0; i <= 4; i++) {
-        const val = (maxVal / 4) * i;
-        const y = padT + plotH - (val / maxVal) * plotH;
-        const label = val >= 1000 ? `${Math.round(val / 1000)}k` : `${Math.round(val)}`;
-        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.1)"/>`;
-        grid += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${label}</text>`;
+        const val = (maxT / 4) * i;
+        const y = tpT + tPlotH - (val / maxT) * tPlotH;
+        tgrid += `<line x1="${tpL}" y1="${y}" x2="${tW - tpR}" y2="${y}" stroke="rgba(148,163,184,0.1)"/>`;
+        tgrid += `<text x="${tpL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${val >= 1000 ? Math.round(val / 1000) + "k" : Math.round(val)}</text>`;
       }
-
-      let bars = "";
       rows.forEach((r, idx) => {
-        const cx = padL + (idx + 0.5) * (plotW / rows.length);
-        const impH = (r.import_mt / maxVal) * plotH;
-        const expH = (r.export_mt / maxVal) * plotH;
-        const impY = padT + plotH - impH;
-        const expY = impY - expH;
-        bars += `<g class="tr-bar" data-idx="${idx}" style="cursor:pointer;">
-          <rect x="${cx - barW / 2}" y="${impY}" width="${barW}" height="${Math.max(0.5, impH)}" fill="#10b981" opacity="0.88"/>
-          <rect x="${cx - barW / 2}" y="${expY}" width="${barW}" height="${Math.max(0.5, expH)}" fill="#38bdf8" opacity="0.95"/>
+        const cx = tpL + (idx + 0.5) * (tPlotW / rows.length);
+        const impH = (r.import_mt / maxT) * tPlotH;
+        const expH = (r.export_mt / maxT) * tPlotH;
+        const impY = tpT + tPlotH - impH;
+        tbars += `<g class="tr-bar" data-idx="${idx}" style="cursor:pointer;">
+          <rect x="${cx - tBarW / 2}" y="${impY}" width="${tBarW}" height="${Math.max(0.5, impH)}" fill="#10b981" opacity="0.88"/>
+          <rect x="${cx - tBarW / 2}" y="${impY - expH}" width="${tBarW}" height="${Math.max(0.5, expH)}" fill="#38bdf8" opacity="0.95"/>
         </g>`;
         if (idx === 0 || idx === Math.floor(rows.length / 2) || idx === rows.length - 1) {
-          bars += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${r.date.slice(5)}</text>`;
+          tbars += `<text x="${cx}" y="${tH - 8}" text-anchor="middle" fill="#64748b" font-size="10" font-family="monospace">${r.date.slice(5)}</text>`;
         }
       });
-
-      svg.innerHTML = `${grid}${bars}`;
-      svg.querySelectorAll(".tr-bar").forEach(g => {
+      tsvg.innerHTML = `${tgrid}${tbars}`;
+      tsvg.querySelectorAll(".tr-bar").forEach(g => {
         g.addEventListener("mousemove", e => {
           const r = rows[Number(g.dataset.idx)];
           showTooltip(e, `
@@ -978,9 +1260,8 @@
         });
         g.addEventListener("mouseleave", hideTooltip);
       });
-    }
 
-    function renderVesselMix(mix) {
+      // Vessel mix
       const labels = [
         ["container", "Porte-conteneurs"],
         ["dry_bulk", "Vrac sec (Dry Bulk)"],
@@ -988,18 +1269,14 @@
         ["tanker", "Pétroliers & Chimiquiers"],
         ["roro", "Ro-Ro (véhicules)"],
       ];
-      const total = Object.values(mix || {}).reduce((a, b) => a + b, 0);
+      const total = Object.values(ports.vessel_mix || {}).reduce((a, b) => a + b, 0);
       document.getElementById("vessel-mix-total").textContent = `${fmtInt.format(total)} escales cumulées`;
-
-      document.getElementById("vessel-mix-bars").innerHTML = labels.map(([key, label]) => {
-        const count = (mix && mix[key]) || 0;
+      document.getElementById("vessel-mix-bars").innerHTML = labels.map(([k, label]) => {
+        const count = (ports.vessel_mix && ports.vessel_mix[k]) || 0;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
         return `
           <div class="bar-item">
-            <div class="bar-item-top">
-              <span>${label}</span>
-              <span>${fmtInt.format(count)} (${pct} %)</span>
-            </div>
+            <div class="bar-item-top"><span>${label}</span><span>${fmtInt.format(count)} (${pct} %)</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
@@ -1008,17 +1285,8 @@
 
     function renderWeather(weather) {
       const badge = document.getElementById("weather-mode-badge");
-      if (!weather || !weather.available) {
-        badge.textContent = "Non collecté";
-        document.getElementById("weather-grid").innerHTML =
-          '<div class="honesty-note" style="grid-column:1/-1;">Cliquez sur « Actualiser Météo » pour collecter les prévisions sur Mombasa, Nairobi et Kampala.</div>';
-        return;
-      }
-
-      badge.textContent = weather.coverage_mode === "corridor_3_points"
-        ? "3 étapes corridor"
-        : "1 point (ancien fichier — actualisez)";
-
+      if (!weather || !weather.available) return;
+      badge.textContent = weather.coverage_mode === "corridor_3_points" ? "3 étapes corridor" : "1 point";
       document.getElementById("weather-subtitle").textContent =
         `Dernière collecte : ${String(weather.updated_at).slice(0, 16).replace("T", " ")} UTC · ${fmtInt.format(weather.total_hourly_records)} points horaires`;
 
@@ -1030,60 +1298,38 @@
           const h = Math.max(2, (p.rain / maxRain) * 28);
           return `<rect x="${x}" y="${30 - h}" width="5.5" height="${h}" rx="1.5" fill="${p.rain > 2 ? '#f59e0b' : '#38bdf8'}" opacity="0.85"/>`;
         }).join("");
-
         return `
           <div class="wp-card">
-            <div class="wp-top">
-              <span class="wp-name">${wp.name}</span>
-              ${riskBadge(wp.transport_risk_level)}
-            </div>
+            <div class="wp-top"><span class="wp-name">${wp.name}</span>${riskBadge(wp.transport_risk_level)}</div>
             <div class="wp-temp">${fmtDec.format(wp.temperature_2m)}°C</div>
             <div class="wp-stats">
-              <div>Pluie (max 24h)<strong>${fmtDec.format(wp.next_24h_max_rain_mm)} mm</strong></div>
-              <div>Vent (max 24h)<strong>${fmtDec.format(wp.next_24h_max_wind_kmh)} km/h</strong></div>
+              <div>Pluie max 24h<strong>${fmtDec.format(wp.next_24h_max_rain_mm)} mm</strong></div>
+              <div>Vent max 24h<strong>${fmtDec.format(wp.next_24h_max_wind_kmh)} km/h</strong></div>
               <div>Humidité<strong>${fmtInt.format(wp.relative_humidity_2m)} %</strong></div>
               <div>Pluie act.<strong>${fmtDec.format(wp.rain_mm)} mm</strong></div>
             </div>
-            <div>
-              <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:4px;">Précipitations prévues (24h)</div>
-              <svg viewBox="0 0 180 32" style="width:100%;height:32px;display:block;">${bars}</svg>
-            </div>
+            <svg viewBox="0 0 180 32" style="width:100%;height:32px;display:block;">${bars}</svg>
           </div>
         `;
       }).join("");
     }
 
     function renderRoads(roads) {
-      if (!roads || !roads.available) {
-        document.getElementById("roads-kpis").innerHTML =
-          '<div class="honesty-note" style="grid-column:1/-1;">Aucun extrait routier Parquet présent.</div>';
-        return;
-      }
-
+      if (!roads || !roads.available) return;
       document.getElementById("roads-subtitle").textContent = roads.coverage_area;
+      const artPct = roads.total_length_km > 0 ? ((roads.arterial_km / roads.total_length_km) * 100).toFixed(1) : "0";
       document.getElementById("roads-kpis").innerHTML = `
-        <div class="kpi">
-          <div class="kpi-label"><span>Segments routiers</span></div>
-          <div class="kpi-value">${fmtInt.format(roads.segment_count)}</div>
-          <div class="kpi-foot">Nœuds &amp; arêtes nettoyés</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label"><span>Longueur totale</span></div>
-          <div class="kpi-value">${fmtDec.format(roads.total_length_km)} <span style="font-size:13px;">km</span></div>
-          <div class="kpi-foot">Dont ${fmtDec.format(roads.arterial_km)} km d'axes majeurs</div>
-        </div>
+        <div class="kpi"><div class="kpi-label"><span>Segments routiers</span></div><div class="kpi-value">${fmtInt.format(roads.segment_count)}</div></div>
+        <div class="kpi"><div class="kpi-label"><span>Longueur totale</span></div><div class="kpi-value">${fmtDec.format(roads.total_length_km)} km</div></div>
+        <div class="kpi"><div class="kpi-label"><span>Axes majeurs</span></div><div class="kpi-value">${fmtDec.format(roads.arterial_km)} km</div><div class="kpi-foot">${artPct} % du réseau</div></div>
       `;
-
       const top = roads.top_road_types || [];
-      const maxCount = Math.max(...top.map(r => r.count), 1);
+      const maxC = Math.max(...top.map(r => r.count), 1);
       document.getElementById("roads-bars").innerHTML = top.map(r => {
-        const pct = Math.max(3, Math.round((r.count / maxCount) * 100));
+        const pct = Math.max(3, Math.round((r.count / maxC) * 100));
         return `
           <div class="bar-item">
-            <div class="bar-item-top">
-              <span style="text-transform:capitalize;">${r.highway.replaceAll("_", " ")}</span>
-              <span>${fmtInt.format(r.count)} seg. · ${fmtDec.format(r.length_km)} km</span>
-            </div>
+            <div class="bar-item-top"><span style="text-transform:capitalize;">${r.highway.replaceAll("_", " ")}</span><span>${fmtInt.format(r.count)} seg. · ${fmtDec.format(r.length_km)} km</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div>
           </div>
         `;
@@ -1098,15 +1344,28 @@
 
         document.getElementById("corridor-title").textContent = data.corridor.name;
         document.getElementById("hero-meta").textContent =
-          `Mis à jour : ${data.generated_at_utc.slice(0, 19).replace("T", " ")} UTC · ${data.storage.observation_count} snapshot(s) archivé(s)`;
+          `Mis à jour : ${data.generated_at_utc.slice(0, 19).replace("T", " ")} UTC · ${data.storage.observation_count} snapshot(s)`;
 
+        renderExecutiveKPIs(data);
         renderMap(data);
         renderSources(data);
+        renderQualityAudit(data.quality_audit, data.intelligence.quality_summary);
+        renderMarine(data.marine, data.intelligence);
         renderPorts(data.ports);
         renderWeather(data.weather);
         renderRoads(data.roads);
+
+        const opSignals = data.intelligence.operational_signals || [];
+        const invSignals = data.intelligence.investment_signals || [];
+        document.getElementById("operational-signals-grid").innerHTML = opSignals.map(s => renderSignalCard(s, false)).join("");
+        document.getElementById("investment-signals-grid").innerHTML = invSignals.map(s => renderSignalCard(s, true)).join("");
+
+        const highlights = [];
+        if (opSignals[0]) highlights.push(renderSignalCard(opSignals[0], false));
+        if (invSignals[0]) highlights.push(renderSignalCard(invSignals[0], true));
+        document.getElementById("overview-highlights").innerHTML = highlights.join("");
       } catch (err) {
-        setBanner(`Erreur lors du chargement de l'observatoire : ${err.message}`, "error");
+        setBanner(`Erreur chargement observatoire : ${err.message}`, "error");
       }
     }
 
@@ -1129,12 +1388,16 @@
       }
     }
 
-    document.getElementById("btn-refresh-ports").addEventListener("click", (e) =>
+    document.getElementById("btn-refresh-ports").addEventListener("click", e =>
       triggerCollect("/v1/data/collect/ports?days=30", e.currentTarget, "Collecte IMF PortWatch")
     );
-    document.getElementById("btn-refresh-weather").addEventListener("click", (e) =>
+    document.getElementById("btn-refresh-marine").addEventListener("click", e =>
+      triggerCollect("/v1/data/collect/marine?forecast_days=3", e.currentTarget, "Collecte Open-Meteo Marine")
+    );
+    document.getElementById("btn-refresh-weather").addEventListener("click", e =>
       triggerCollect("/v1/data/collect/weather", e.currentTarget, "Collecte Open-Meteo")
     );
+    window.addEventListener("resize", resizeSeaCanvas);
 
     loadOverview();
   </script>

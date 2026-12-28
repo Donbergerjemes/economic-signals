@@ -35,7 +35,7 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Observatoire Économique", response.text)
+        self.assertIn("Observatoire", response.text)
         self.assertIn("/v1/observatory/overview", response.text)
 
     def test_observatory_overview_returns_real_sources_and_metrics(self):
@@ -44,10 +44,21 @@ class TradeIntelligenceApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body["corridor"]["id"], "mombasa-kampala")
-        self.assertEqual(len(body["sources"]), 3)
+        self.assertEqual(len(body["sources"]), 4)
         self.assertIn("ports", body)
+        self.assertIn("marine", body)
         self.assertIn("weather", body)
         self.assertIn("roads", body)
+        self.assertIn("quality_audit", body)
+        self.assertEqual(len(body["quality_audit"]), 4)
+        self.assertIn("intelligence", body)
+        self.assertGreaterEqual(len(body["intelligence"]["operational_signals"]), 1)
+        self.assertGreaterEqual(len(body["intelligence"]["investment_signals"]), 1)
+        for sig in (
+            *body["intelligence"]["operational_signals"],
+            *body["intelligence"]["investment_signals"],
+        ):
+            self.assertIn("epistemic_type", sig)
 
     def test_estimate_endpoint(self):
         response = self.client.post(

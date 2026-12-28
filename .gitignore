@@ -163,6 +163,7 @@ data/economic_signals.sqlite3*
 data/storage/*.duckdb
 data/storage/*.duckdb.wal
 data/models/
+data/raw/marine.json
 env/
 venv/
 ENV/
