@@ -18,8 +18,15 @@ from fastapi.responses import Response
 from requests import RequestException
 
 from src.api.schemas import TradeEstimateRequestSchema, TradeOutcomeSchema
+from src.ingestion.marine import (
+    build_live_marine_summary,
+    fetch_marine_data,
+    save_marine_data,
+    simulate_sea_state_from_wind,
+)
 from src.ingestion.ports import fetch_ports_data, save_ports_data
 from src.ingestion.weather import fetch_weather, save_weather
+from src.intelligence.signals import build_intelligence_report
 from src.storage.database import (
     EstimateNotFoundError,
     OutcomeAlreadyRecordedError,
@@ -36,12 +43,18 @@ from src.training.landed_cost import (
     predict_landed_cost,
     train_landed_cost_model,
 )
+from src.transformation.data_quality import (
+    audit_and_clean_ports,
+    audit_marine_payload,
+    audit_roads_dataframe,
+    audit_weather_payload,
+)
 from src.transformation.ports_transform import save_processed_ports, transform_ports_data
 from src.utils.corridor import CORRIDOR_PORTS, CORRIDOR_WAYPOINTS
 
 router = APIRouter()
 
-_ROADS_CACHE: dict[str, Any] = {"path": None, "mtime": None, "summary": None}
+_ROADS_CACHE: dict[str, Any] = {"path": None, "mtime": None, "summary": None, "audit": None}
 
 
 def _get_data_root() -> Path:
@@ -72,20 +85,25 @@ def _compute_weather_risk(rain_mm: float, wind_kmh: float) -> str:
     return "LOW"
 
 
-def _load_ports_overview(data_root: Path) -> dict[str, Any]:
+def _load_ports_overview(data_root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     raw_path = data_root / "raw" / "ports.json"
     if not raw_path.is_file():
-        return {"available": False}
+        _, empty_audit = audit_and_clean_ports(pd.DataFrame())
+        return {"available": False}, empty_audit
 
     try:
         raw_data = json.loads(raw_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return {"available": False}
+        _, empty_audit = audit_and_clean_ports(pd.DataFrame())
+        return {"available": False}, empty_audit
 
     if not isinstance(raw_data, dict) or not raw_data.get("daily_activity"):
-        return {"available": False}
+        _, empty_audit = audit_and_clean_ports(pd.DataFrame())
+        return {"available": False}, empty_audit
 
-    df = transform_ports_data(raw_data)
+    raw_df = transform_ports_data(raw_data)
+    df, audit = audit_and_clean_ports(raw_df)
+
     daily_records = []
     for _, row in df.iterrows():
         daily_records.append(
@@ -103,6 +121,7 @@ def _load_ports_overview(data_root: Path) -> dict[str, Any]:
                 "rolling_7d_portcalls": float(row["rolling_7d_portcalls"]),
                 "rolling_7d_trade_mt": float(row["rolling_7d_trade_mt"]),
                 "activity_level": str(row["activity_level"]),
+                "is_anomaly": bool(row.get("is_anomaly", False)),
             }
         )
 
@@ -115,7 +134,7 @@ def _load_ports_overview(data_root: Path) -> dict[str, Any]:
     }
 
     latest_row = daily_records[-1]
-    return {
+    overview = {
         "available": True,
         "source": raw_data.get("source", "imf-portwatch"),
         "license": raw_data.get("license", "IMF PortWatch Open Data"),
@@ -132,18 +151,20 @@ def _load_ports_overview(data_root: Path) -> dict[str, Any]:
         "vessel_mix": vessel_mix,
         "daily_activity": daily_records,
     }
+    return overview, audit
 
 
-def _load_weather_overview(data_root: Path) -> dict[str, Any]:
+def _load_weather_overview(data_root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     raw_path = data_root / "raw" / "weather.json"
     if not raw_path.is_file():
-        return {"available": False, "waypoints": []}
+        return {"available": False, "waypoints": []}, audit_weather_payload([])
 
     try:
         raw_data = json.loads(raw_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return {"available": False, "waypoints": []}
+        return {"available": False, "waypoints": []}, audit_weather_payload([])
 
+    audit = audit_weather_payload(raw_data)
     is_multi = isinstance(raw_data, list)
     points = raw_data if is_multi else [raw_data]
     waypoints_out: list[dict[str, Any]] = []
@@ -214,29 +235,65 @@ def _load_weather_overview(data_root: Path) -> dict[str, Any]:
     mtime_iso = datetime.fromtimestamp(
         raw_path.stat().st_mtime, tz=timezone.utc
     ).isoformat()
-    return {
+    overview = {
         "available": len(waypoints_out) > 0,
         "coverage_mode": "corridor_3_points" if len(waypoints_out) >= 3 else "single_point_legacy",
         "updated_at": mtime_iso,
         "total_hourly_records": total_hours,
         "waypoints": waypoints_out,
     }
+    return overview, audit
 
 
-def _load_roads_overview(data_root: Path) -> dict[str, Any]:
+def _load_marine_overview(
+    data_root: Path, weather: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    raw_path = data_root / "raw" / "marine.json"
+    if raw_path.is_file():
+        try:
+            raw_marine = json.loads(raw_path.read_text(encoding="utf-8"))
+            summary = build_live_marine_summary(raw_marine)
+            if summary.get("available"):
+                return summary, audit_marine_payload(raw_marine, summary)
+        except (OSError, json.JSONDecodeError, ValueError):
+            pass
+
+    # Fallback to transparent physical sea-state model derived from real Mombasa wind speeds
+    if weather.get("available"):
+        waypoints = weather.get("waypoints", [])
+        mombasa = next(
+            (w for w in waypoints if w.get("name", "").lower() == "mombasa"),
+            waypoints[0] if waypoints else None,
+        )
+        if mombasa and mombasa.get("next_24h_series"):
+            default_port = CORRIDOR_PORTS[0]
+            summary = simulate_sea_state_from_wind(
+                port_name=default_port["port_name"],
+                latitude=default_port["latitude"],
+                longitude=default_port["longitude"],
+                hourly_weather=mombasa["next_24h_series"],
+            )
+            return summary, audit_marine_payload(None, summary)
+
+    return {"available": False}, audit_marine_payload(None, None)
+
+
+def _load_roads_overview(data_root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     parquet_path = data_root / "processed" / "osm_roads.parquet"
     if not parquet_path.is_file():
-        return {"available": False}
+        return {"available": False}, audit_roads_dataframe(pd.DataFrame())
 
     stat = parquet_path.stat()
     if (
         _ROADS_CACHE["path"] == str(parquet_path)
         and _ROADS_CACHE["mtime"] == stat.st_mtime
         and _ROADS_CACHE["summary"] is not None
+        and _ROADS_CACHE["audit"] is not None
     ):
-        return _ROADS_CACHE["summary"]
+        return _ROADS_CACHE["summary"], _ROADS_CACHE["audit"]
 
-    df = pd.read_parquet(parquet_path, columns=["highway", "length"])
+    df = pd.read_parquet(parquet_path)
+    audit = audit_roads_dataframe(df)
     segment_count = int(len(df))
     total_length_km = round(float(df["length"].fillna(0).sum()) / 1000.0, 1)
 
@@ -274,7 +331,8 @@ def _load_roads_overview(data_root: Path) -> dict[str, Any]:
     _ROADS_CACHE["path"] = str(parquet_path)
     _ROADS_CACHE["mtime"] = stat.st_mtime
     _ROADS_CACHE["summary"] = summary
-    return summary
+    _ROADS_CACHE["audit"] = audit
+    return summary, audit
 
 
 @router.get("/health")
@@ -298,19 +356,29 @@ def corridors() -> dict:
 
 @router.get("/v1/observatory/overview")
 def observatory_overview() -> dict[str, Any]:
-    """Return a strictly data-driven snapshot of every dataset currently in the repository."""
+    """Return a strictly data-driven snapshot with quality audit, sea state, and intelligence."""
     data_root = _get_data_root()
-    ports = _load_ports_overview(data_root)
-    weather = _load_weather_overview(data_root)
-    roads = _load_roads_overview(data_root)
+    ports, ports_audit = _load_ports_overview(data_root)
+    weather, weather_audit = _load_weather_overview(data_root)
+    marine, marine_audit = _load_marine_overview(data_root, weather)
+    roads, roads_audit = _load_roads_overview(data_root)
     storage = get_data_summary()
+
+    quality_audit = [ports_audit, weather_audit, marine_audit, roads_audit]
+    intelligence = build_intelligence_report(
+        ports=ports,
+        marine=marine,
+        weather=weather,
+        roads=roads,
+        quality_reports=quality_audit,
+    )
 
     default_port = CORRIDOR_PORTS[0]
     nodes = [
         {
             "id": default_port["port_id"],
             "name": default_port["port_name"],
-            "role": "Port maritime (IMF PortWatch + Météo)",
+            "role": "Port maritime (IMF PortWatch + Mer + Météo)",
             "country": default_port["country"],
             "locode": default_port["locode"],
             "latitude": default_port["latitude"],
@@ -365,6 +433,18 @@ def observatory_overview() -> dict[str, Any]:
             "license": "Open-Meteo Open Data (CC BY 4.0)",
         },
         {
+            "id": "marine-sea-state",
+            "name": "État de la Mer (Mombasa)",
+            "category": "Houle, vagues & fenêtre d'accostage",
+            "status": "active" if marine.get("available") else "missing",
+            "quality": marine.get("mode", "missing"),
+            "coverage": f"Large de {marine.get('port_name', 'Mombasa')}" if marine.get("available") else "Non disponible",
+            "record_count": len(marine.get("hourly_24h", [])),
+            "record_unit": "heures (24h)",
+            "last_updated": weather.get("updated_at") if marine.get("available") else None,
+            "license": marine.get("mode_label", "Modèle physique côtier"),
+        },
+        {
             "id": "openstreetmap",
             "name": "OpenStreetMap",
             "category": "Infrastructure routière",
@@ -390,8 +470,11 @@ def observatory_overview() -> dict[str, Any]:
         },
         "sources": sources,
         "ports": ports,
+        "marine": marine,
         "weather": weather,
         "roads": roads,
+        "quality_audit": quality_audit,
+        "intelligence": intelligence,
         "storage": {
             "observation_count": storage["observation_count"],
             "observation_sources": storage["observation_sources"],
@@ -514,7 +597,6 @@ def collect_port_activity(days: int = 30) -> dict:
     try:
         save_processed_ports(transform_ports_data(payload), _get_data_root() / "processed")
     except Exception:
-        # Raw snapshot and observation history are already persisted safely.
         pass
 
     return {
@@ -524,6 +606,30 @@ def collect_port_activity(days: int = 30) -> dict:
         "port_id": payload["port_id"],
         "port_name": payload["port_name"],
         "metrics": payload["metrics"],
+    }
+
+
+@router.post("/v1/data/collect/marine")
+def collect_marine_forecast(forecast_days: int = 3) -> dict:
+    try:
+        payload = fetch_marine_data(forecast_days=forecast_days)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Open-Meteo Marine request failed: {exc}",
+        ) from exc
+
+    observation_id = save_marine_data(payload)
+    summary = build_live_marine_summary(payload)
+    return {
+        "observation_id": observation_id,
+        "source": payload["source"],
+        "quality": payload["data_quality"],
+        "port_name": payload["port_name"],
+        "current_wave_height_m": summary.get("current_wave_height_m"),
+        "berthing_status": summary.get("berthing_status"),
     }
 
 
