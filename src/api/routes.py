@@ -18,6 +18,7 @@ from fastapi.responses import Response
 from requests import RequestException
 
 from src.api.schemas import TradeEstimateRequestSchema, TradeOutcomeSchema
+from src.data_layer.loader import get_data_layer_summary
 from src.ingestion.marine import (
     build_live_marine_summary,
     fetch_marine_data,
@@ -543,6 +544,12 @@ def data_summary() -> dict:
         **get_data_summary(),
         "model": get_model_status(),
     }
+
+
+@router.get("/v1/data-layer/summary")
+def data_layer_summary() -> dict:
+    """Inspect entity, source, and multi-frequency observation coverage in DuckDB."""
+    return get_data_layer_summary()
 
 
 @router.post("/v1/data/collect/weather")
